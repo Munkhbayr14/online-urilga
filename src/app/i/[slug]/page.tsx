@@ -31,7 +31,7 @@ async function Invitation({ params }: { params: PageProps<"/i/[slug]">["params"]
   const { slug } = await params;
   const invitation = await loadInvitation(slug);
   if (!invitation) notFound();
-  return <PublishedInvitation template={invitation.template} photos={invitation.photos} slug={slug} />;
+  return <PublishedInvitation template={invitation.template} cover={invitation.cover} photos={invitation.photos} slug={slug} />;
 }
 
 export default function InvitationPage({ params }: PageProps<"/i/[slug]">) {

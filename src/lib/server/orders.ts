@@ -1,9 +1,11 @@
 import { getTemplateById } from "@/data/templates";
 import { applyDraft, contentOf, isRecord } from "@/lib/content";
 import type { InvitationPhoto, InvitationTemplate } from "@/types/invitation";
-import type { OrderResponse, RsvpRecord } from "@/types/order";
+import { eventTitle } from "@/lib/theme";
+import type { HostSummary, OrderResponse, RsvpRecord } from "@/types/order";
 import { checkInvoicePayment, createInvoice, isDemoPayment, isQPayConfigured, QPayError } from "./qpay";
 import {
+  coverOf,
   createRecord,
   deletePhotos,
   getRecord,
@@ -11,6 +13,8 @@ import {
   saveRecord,
   savePhoto,
   tokenMatches,
+  viewKeyMatches,
+  viewKeyOf,
   type InvitationRecord,
   type StoredPhoto,
 } from "./store";
@@ -23,7 +27,7 @@ import {
 
 export const MAX_PHOTOS = 12;
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
-const MAX_BODY_BYTES = MAX_PHOTOS * MAX_PHOTO_BYTES + 512 * 1024;
+const MAX_BODY_BYTES = (MAX_PHOTOS + 1) * MAX_PHOTO_BYTES + 512 * 1024;
 
 export class OrderError extends Error {
   constructor(
@@ -48,7 +52,15 @@ interface Submission {
   template: InvitationTemplate;
   content: Record<string, unknown>;
   /** null: keep the photos already published. */
-  photos: { bytes: Uint8Array; width: number; height: number }[] | null;
+  photos: Upload[] | null;
+  /** A new front photo, null to have none, undefined to leave it as it is. */
+  cover: Upload | null | undefined;
+}
+
+interface Upload {
+  bytes: Uint8Array;
+  width: number;
+  height: number;
 }
 
 const isJpeg = (bytes: Uint8Array) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
@@ -60,8 +72,10 @@ const dimension = (value: unknown) => {
 
 /**
  * multipart/form-data with
- *   data   JSON { templateId, content, photoMode: "replace" | "keep", photoSizes: [{width, height}] }
- *   photo  JPEG files, in album order (first = cover)
+ *   data   JSON { templateId, content, photoMode: "replace" | "keep", photoSizes: [{width, height}],
+ *                 coverMode: "replace" | "none" | "keep", coverSize: {width, height} }
+ *   photo  JPEG gallery files, in album order
+ *   cover  JPEG, with coverMode "replace"
  */
 async function readSubmission(request: Request): Promise<Submission> {
   const length = Number(request.headers.get("content-length") ?? 0);
@@ -87,29 +101,41 @@ async function readSubmission(request: Request): Promise<Submission> {
   // Sanitize: keep only fields this category has, with the right types.
   const content = contentOf(applyDraft(template, data.content));
 
-  if (data.photoMode === "keep") return { template, content, photos: null };
+  const read = async (file: File, size: unknown): Promise<Upload> => {
+    if (file.size > MAX_PHOTO_BYTES) throw new OrderError("Зургийн хэмжээ хэт том байна.", 413);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isJpeg(bytes)) throw new OrderError("Зөвхөн JPG зураг хүлээн авна.", 400);
+    const { width, height } = isRecord(size) ? size : {};
+    return { bytes, width: dimension(width), height: dimension(height) };
+  };
+
+  let cover: Submission["cover"];
+  if (data.coverMode === "none") cover = null;
+  else if (data.coverMode === "replace") {
+    const file = form.get("cover");
+    if (!(file instanceof File)) throw new OrderError("Нүүр зураг ирсэнгүй.", 400);
+    cover = await read(file, data.coverSize);
+  }
+
+  if (data.photoMode === "keep") return { template, content, photos: null, cover };
 
   const files = form.getAll("photo").filter((f): f is File => f instanceof File);
   if (files.length > MAX_PHOTOS) throw new OrderError(`${MAX_PHOTOS}-аас олон зураг оруулах боломжгүй.`, 400);
   const sizes = Array.isArray(data.photoSizes) ? data.photoSizes : [];
   const photos = [];
-  for (const [i, file] of files.entries()) {
-    if (file.size > MAX_PHOTO_BYTES) throw new OrderError("Зургийн хэмжээ хэт том байна.", 413);
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!isJpeg(bytes)) throw new OrderError("Зөвхөн JPG зураг хүлээн авна.", 400);
-    const size = isRecord(sizes[i]) ? sizes[i] : {};
-    photos.push({ bytes, width: dimension(size.width), height: dimension(size.height) });
-  }
-  return { template, content, photos };
+  for (const [i, file] of files.entries()) photos.push(await read(file, sizes[i]));
+  return { template, content, photos, cover };
 }
 
-async function storePhotos(slug: string, photos: NonNullable<Submission["photos"]>): Promise<StoredPhoto[]> {
+async function storePhotos(slug: string, photos: Upload[]): Promise<StoredPhoto[]> {
   const stored: StoredPhoto[] = [];
   for (const photo of photos) {
     stored.push({ file: await savePhoto(slug, photo.bytes), width: photo.width, height: photo.height });
   }
   return stored;
 }
+
+const photoUrl = (slug: string, photo: StoredPhoto) => `/api/photos/${slug}/${photo.file}`;
 
 /* -------------------------------- payment -------------------------------- */
 
@@ -163,13 +189,24 @@ export async function refreshPayment(record: InvitationRecord, force = false): P
   return record;
 }
 
+function titleOf(record: InvitationRecord): string {
+  const base = getTemplateById(record.templateId);
+  return base ? eventTitle(applyDraft(base, record.content)) : "Урилга";
+}
+
 export function toResponse(record: InvitationRecord, editToken?: string): OrderResponse {
   return {
+    title: titleOf(record),
+    viewKey: viewKeyOf(record),
     slug: record.slug,
     status: record.status,
     amount: record.amount,
     path: `/i/${record.slug}`,
     photoCount: record.photos.length,
+    coverUrl: (() => {
+      const cover = coverOf(record);
+      return cover ? photoUrl(record.slug, cover) : undefined;
+    })(),
     invoice:
       record.status === "pending" && record.invoice
         ? {
@@ -194,10 +231,11 @@ export async function createOrder(request: Request): Promise<OrderResponse> {
     content: submission.content,
     amount: submission.template.price,
   });
-  if (submission.photos?.length) {
-    record.photos = await storePhotos(record.slug, submission.photos);
-    await saveRecord(record);
+  if (submission.photos?.length) record.photos = await storePhotos(record.slug, submission.photos);
+  if (submission.cover !== undefined) {
+    record.cover = submission.cover ? (await storePhotos(record.slug, [submission.cover]))[0] : null;
   }
+  await saveRecord(record);
   // The record exists even if QPay is down: the browser keeps its token and retries.
   try {
     await ensureInvoice(record, request);
@@ -243,6 +281,11 @@ export async function updateOrder(slug: string, request: Request): Promise<Order
     record.photos = await storePhotos(record.slug, submission.photos);
     await deletePhotos(record.slug, old);
   }
+  if (submission.cover !== undefined) {
+    const old = record.cover?.file;
+    record.cover = submission.cover ? (await storePhotos(record.slug, [submission.cover]))[0] : null;
+    if (old) await deletePhotos(record.slug, [old]);
+  }
   record.updatedAt = new Date().toISOString();
   await saveRecord(record);
 
@@ -272,10 +315,25 @@ export async function listRsvps(slug: string, request: Request): Promise<RsvpRec
   return (await getRsvps(slug)).reverse();
 }
 
+/** Everything behind the host's own link (the X-View-Key header), read only. */
+export async function getHostSummary(slug: string, request: Request): Promise<HostSummary> {
+  const record = await getRecord(slug);
+  if (!record || !viewKeyMatches(record, request.headers.get("x-view-key"))) {
+    throw new OrderError("Урилга олдсонгүй.", 404);
+  }
+  return {
+    title: titleOf(record),
+    path: `/i/${record.slug}`,
+    status: record.status,
+    answers: (await getRsvps(slug)).reverse(),
+  };
+}
+
 /* ------------------------------ guest view ------------------------------- */
 
 export interface PublishedInvitation {
   template: InvitationTemplate;
+  cover?: InvitationPhoto;
   photos: InvitationPhoto[];
 }
 
@@ -285,14 +343,17 @@ export async function getPublishedInvitation(slug: string): Promise<PublishedInv
   if (!record || record.status !== "paid") return null;
   const base = getTemplateById(record.templateId);
   if (!base) return null;
+  const toPhoto = (p: StoredPhoto, name: string): InvitationPhoto => ({
+    id: p.file,
+    url: photoUrl(record.slug, p),
+    width: p.width,
+    height: p.height,
+    name,
+  });
+  const cover = coverOf(record);
   return {
     template: applyDraft(base, record.content),
-    photos: record.photos.map((p, i) => ({
-      id: p.file,
-      url: `/api/photos/${record.slug}/${p.file}`,
-      width: p.width,
-      height: p.height,
-      name: `${i + 1}`,
-    })),
+    cover: cover ? toPhoto(cover, "0") : undefined,
+    photos: record.photos.map((p, i) => toPhoto(p, `${i + 1}`)),
   };
 }

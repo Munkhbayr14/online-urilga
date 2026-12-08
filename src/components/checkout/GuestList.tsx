@@ -2,7 +2,7 @@
 
 import { Loader2, RefreshCw, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { fetchRsvps } from "@/lib/orderApi";
+import { markAnswersSeen } from "@/hooks/useSeenAnswers";
 import type { RsvpRecord } from "@/types/order";
 
 const ATTENDANCE: Record<RsvpRecord["attendance"], { label: string; tone: string }> = {
@@ -12,16 +12,17 @@ const ATTENDANCE: Record<RsvpRecord["attendance"], { label: string; tone: string
 };
 
 /** The host's view of who is coming, with each guest's wish. */
-export function GuestList({ slug, editToken }: { slug: string; editToken: string }) {
+export function GuestList({ slug, fetchAnswers }: { slug: string; fetchAnswers: (signal?: AbortSignal) => Promise<RsvpRecord[]> }) {
   const [answers, setAnswers] = useState<RsvpRecord[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(
     (signal?: AbortSignal) =>
-      fetchRsvps(slug, editToken, signal).then(
+      fetchAnswers(signal).then(
         (list) => {
           if (signal?.aborted) return;
+          markAnswersSeen(slug, list.length);
           setAnswers(list);
           setFailed(false);
           setLoading(false);
@@ -32,7 +33,7 @@ export function GuestList({ slug, editToken }: { slug: string; editToken: string
           setLoading(false);
         },
       ),
-    [slug, editToken],
+    [slug, fetchAnswers],
   );
 
   useEffect(() => {

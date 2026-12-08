@@ -4,10 +4,10 @@ import type { HaircutLayout } from "@/types/invitation";
 import { COUNTDOWN_UNITS, showUnit, type Duration } from "../layoutShared";
 
 const STYLES: Record<HaircutLayout, { list: string; unit: string; digit: string }> = {
-  // Gold double frames.
+  // Soft golden arches.
   heritage: {
     list: "gap-2 sm:gap-4",
-    unit: "border border-(--inv-accent) py-4 outline outline-1 outline-offset-[-5px] outline-(--inv-accent)/50",
+    unit: "rounded-t-full rounded-b-3xl bg-(--inv-accent)/12 pt-6 pb-4",
     digit: "font-serif text-[clamp(2.25rem,10vw,3.75rem)] text-(--inv-accent) lining-nums",
   },
   // Toy blocks, tipped this way and that.
@@ -16,9 +16,9 @@ const STYLES: Record<HaircutLayout, { list: string; unit: string; digit: string 
     unit: "rounded-2xl py-4 shadow-md odd:-rotate-3 even:rotate-3 nth-1:bg-[#FFD9BD] nth-2:bg-[#BFE6DA] nth-3:bg-[#FBD0D9] nth-4:bg-[#CFDEF7]",
     digit: "font-display text-[clamp(1.5rem,7vw,2.75rem)] font-bold",
   },
-  // Numbers standing on the horizon.
+  // Numbers on one soft band.
   steppe: {
-    list: "border-b-4 border-(--inv-accent)",
+    list: "rounded-[3rem] bg-(--inv-accent)/10 px-2 pt-6",
     unit: "pb-4",
     digit: "text-[clamp(2.25rem,11vw,4.5rem)] font-extrabold tracking-tight",
   },

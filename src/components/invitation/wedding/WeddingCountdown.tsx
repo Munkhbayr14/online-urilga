@@ -4,9 +4,9 @@ import type { WeddingLayout } from "@/types/invitation";
 import { COUNTDOWN_UNITS, showUnit, type Duration } from "../layoutShared";
 
 const STYLES: Record<WeddingLayout, { list: string; unit: string; digit: string }> = {
-  // Serif figures between hairlines, no boxes.
+  // Serif figures on open paper.
   classic: {
-    list: "mx-auto max-w-xl divide-x divide-(--inv-accent)/35",
+    list: "mx-auto max-w-xl",
     unit: "py-1",
     digit: "font-serif text-[clamp(2.5rem,11vw,4.25rem)] lining-nums",
   },
@@ -17,10 +17,10 @@ const STYLES: Record<WeddingLayout, { list: string; unit: string; digit: string 
     digit:
       "text-[clamp(2.25rem,10vw,4rem)] font-extralight [text-shadow:0_0_0.5em_color-mix(in_srgb,var(--inv-accent)_70%,transparent)]",
   },
-  // Double-framed blue blocks.
+  // Soft blue arches.
   hadag: {
     list: "gap-2 sm:gap-4",
-    unit: "border border-(--inv-accent) bg-(--inv-card) py-4 outline outline-1 outline-offset-[-5px] outline-(--inv-accent)/40",
+    unit: "rounded-t-full rounded-b-3xl bg-(--inv-accent)/10 pt-6 pb-4",
     digit: "font-serif text-[clamp(2.25rem,10vw,3.75rem)] font-semibold text-(--inv-accent) lining-nums",
   },
 };

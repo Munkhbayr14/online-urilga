@@ -2,10 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DEFAULT_CATEGORY_ID, getDefaultTemplate, getTemplateById } from "@/data/templates";
+import { DEFAULT_CATEGORY_ID, getCategoryById, getDefaultTemplate, getTemplateById } from "@/data/templates";
 import { useInvitationAudio } from "@/hooks/useInvitationAudio";
 import { useInvitationContent } from "@/hooks/useInvitationContent";
-import { useLocalOrder } from "@/hooks/useOrders";
+import { setActiveOrder, useAllOrders, useLocalOrder, type LocalOrder } from "@/hooks/useOrders";
 import { LG_UP, useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePhotoAlbums } from "@/hooks/usePhotoAlbums";
 import { useScrollAway } from "@/hooks/useScrollAway";
@@ -16,6 +16,7 @@ import { EnvelopeIntro, type EnvelopeIntroHandle } from "./EnvelopeIntro";
 import { FallingLayer } from "./FallingLayer";
 import { InvitationCanvas } from "./InvitationCanvas";
 import { MusicToggle } from "./MusicToggle";
+import { MyInvitations } from "./MyInvitations";
 import { TemplatePreviewDrawer } from "./TemplatePreviewDrawer";
 import { TemplateSwitcher } from "./TemplateSwitcher";
 
@@ -42,8 +43,12 @@ export function InvitationShowcase() {
   const editorModal = editor.open && !isLarge;
 
   const audio = useInvitationAudio();
-  // Photos live per category so wedding photos never show up on a birthday template.
-  const album = usePhotoAlbums(categoryId);
+  // The invitation being worked on: a published one, or the category's new one.
+  const { order } = useLocalOrder(categoryId);
+  const draftKey = order?.slug ?? categoryId;
+  const hasPublished = useAllOrders().length > 0;
+  // Photos live per invitation so wedding photos never show up on a birthday template.
+  const album = usePhotoAlbums(draftKey);
   // While the reader scrolls down the invitation, floating chrome steps aside.
   const scrolledAway = useScrollAway(isOpen && !drawerOpen && !editorModal && !checkoutOpen);
   const envelopeRef = useRef<EnvelopeIntroHandle | null>(null);
@@ -51,9 +56,13 @@ export function InvitationShowcase() {
 
   const baseTemplate = getTemplateById(templateId) ?? getDefaultTemplate(categoryId);
   // The host's own names, date, venue and schedule laid over the chosen design.
-  const content = useInvitationContent(baseTemplate);
+  const content = useInvitationContent(baseTemplate, draftKey);
   const template = content.template;
-  const { order } = useLocalOrder(categoryId);
+  // This device's choice, else the one already published (the album is empty after a reload).
+  const publishedCover = order?.coverUrl
+    ? { id: order.coverUrl, url: order.coverUrl, width: 1200, height: 1500, name: "cover" }
+    : undefined;
+  const cover = album.cover === undefined ? publishedCover : (album.cover ?? undefined);
   const { theme, sampleData } = template;
 
   /* ----------------------------- side effects ----------------------------- */
@@ -185,6 +194,25 @@ export function InvitationShowcase() {
 
   const closeCheckout = useCallback(() => setCheckoutOpen(false), []);
 
+  /** "Миний урилга": switch to that invitation and show its link and answers. */
+  const openPublished = useCallback(
+    (target: LocalOrder) => {
+      setActiveOrder(target.categoryId, target.slug);
+      const design = getTemplateById(target.templateId) ?? getDefaultTemplate(target.categoryId);
+      if (target.categoryId !== categoryId) scrollTopAfterSwap.current = true;
+      setCategoryId(target.categoryId);
+      if (design.id !== templateId) showTemplate(design);
+      openCheckout();
+    },
+    [categoryId, templateId, showTemplate, openCheckout],
+  );
+
+  /** A blank invitation of this category; the published ones stay as they are. */
+  const startNewInvitation = useCallback(() => {
+    setActiveOrder(categoryId, undefined);
+    openEditor("main");
+  }, [categoryId, openEditor]);
+
   // Only keep the ref while *this* envelope instance is mounted (old ones linger during exit).
   const setEnvelopeRef = useCallback((handle: EnvelopeIntroHandle | null) => {
     envelopeRef.current = handle;
@@ -199,11 +227,11 @@ export function InvitationShowcase() {
     <>
       {/* Brand */}
       <div
-        className={`pointer-events-none fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-50 transition duration-300 ease-out sm:top-[max(1.25rem,env(safe-area-inset-top))] sm:left-[max(1.5rem,env(safe-area-inset-left))] ${
+        className={`pointer-events-none fixed top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-50 flex items-center gap-2 transition duration-300 ease-out sm:top-[max(1.25rem,env(safe-area-inset-top))] sm:left-[max(1.5rem,env(safe-area-inset-left))] ${
           scrolledAway ? "-translate-y-3 opacity-0" : ""
         }`}
       >
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-neutral-950/80 py-1 pr-3.5 pl-1 text-white shadow-lg shadow-black/20 backdrop-blur-xl sm:py-1.5 sm:pr-4 sm:pl-1.5">
+        <div className={`flex items-center gap-2 rounded-full border border-white/10 bg-neutral-950/80 py-1 pr-3.5 pl-1 text-white shadow-lg shadow-black/20 backdrop-blur-xl sm:py-1.5 sm:pr-4 sm:pl-1.5 ${hasPublished ? "max-sm:gap-0 max-sm:pr-1" : ""}`}>
           <span
             aria-hidden
             className="grid size-7 place-items-center rounded-full font-serif text-sm font-semibold sm:size-8 sm:text-base"
@@ -211,8 +239,20 @@ export function InvitationShowcase() {
           >
             У
           </span>
-          <span className="text-[13px] font-semibold tracking-tight sm:text-sm">Онлайн Урилга</span>
+          {/* Phones: the host's button takes the name's place, so nothing covers the page. */}
+          <span className={`text-[13px] font-semibold tracking-tight sm:text-sm ${hasPublished ? "max-sm:sr-only" : ""}`}>
+            Онлайн Урилга
+          </span>
         </div>
+        {!scrolledAway && (
+          <MyInvitations
+            onOpen={openPublished}
+            onNew={startNewInvitation}
+            newLabel={getCategoryById(categoryId).name}
+            activeSlug={order?.slug}
+            refreshKey={checkoutOpen}
+          />
+        )}
       </div>
 
       <AnimatePresence>
@@ -246,7 +286,7 @@ export function InvitationShowcase() {
               exit={{ opacity: 0, transition: { duration: 0.2 } }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
-              <InvitationCanvas template={template} album={album} onEdit={openEditor} />
+              <InvitationCanvas template={template} album={album} cover={cover} onEdit={openEditor} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -296,7 +336,10 @@ export function InvitationShowcase() {
         request={editor.request}
         modal={!isLarge}
         template={template}
+        editing={order ? (order.title ?? "Нийтэлсэн урилга") : undefined}
         audio={audio}
+        album={album}
+        cover={cover}
         isCustomized={content.isCustomized}
         onChange={content.update}
         onReset={content.reset}
@@ -309,6 +352,9 @@ export function InvitationShowcase() {
         open={checkoutOpen}
         template={template}
         photos={album.photos}
+        cover={album.cover}
+        onCreated={(slug) => album.move(categoryId, slug)}
+        onNew={startNewInvitation}
         isCustomized={content.isCustomized}
         onClose={closeCheckout}
         onEdit={openEditor}

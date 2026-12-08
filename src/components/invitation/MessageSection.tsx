@@ -1,20 +1,24 @@
 "use client";
 
-import { fontClass, isHaircutLayout } from "@/lib/theme";
+import { isHaircutLayout } from "@/lib/theme";
 import type { InvitationTemplate } from "@/types/invitation";
 import { Blessing } from "./haircut/Blessing";
+import { CornerFlourish, Parallax } from "./editorial";
 import { EditButton, Ornament, RevealSection } from "./primitives";
 
 export function MessageSection({ template, onEdit }: { template: InvitationTemplate; onEdit?: () => void }) {
   const { theme, sampleData } = template;
-  const headingFont = fontClass[theme.fontFamily];
 
   return (
     <RevealSection id="invitation-message" aria-labelledby="invitation-message-title" className="scroll-mt-8 text-center">
       <h2 id="invitation-message-title" className="sr-only">
         Урилгын үг
       </h2>
-      <p className={`${headingFont} mx-auto max-w-2xl text-xl leading-relaxed text-balance whitespace-pre-line sm:text-2xl sm:leading-relaxed`}>
+      <Parallax className="absolute top-6 left-3 size-24 sm:size-32">
+        <CornerFlourish className="size-full opacity-60" />
+      </Parallax>
+      <p className="text-[11px] tracking-[0.25em] uppercase opacity-70">Урилга</p>
+      <p className="font-serif mx-auto mt-8 max-w-xl text-[1.4rem] leading-[1.6] text-pretty whitespace-pre-line lining-nums sm:text-3xl sm:leading-[1.5]">
         {sampleData.message}
       </p>
 
@@ -26,8 +30,8 @@ export function MessageSection({ template, onEdit }: { template: InvitationTempl
       )}
 
       <Ornament className="mt-12" />
-      <p className="mt-6 text-sm text-(--inv-fg-2)">Хүндэтгэсэн,</p>
-      <p className={`${headingFont} mt-1 text-xl`}>{sampleData.hosts}</p>
+      <p className="mt-8 text-[11px] tracking-[0.25em] uppercase opacity-70">Хүндэтгэсэн</p>
+      <p className="font-serif mt-2 text-3xl italic">{sampleData.hosts}</p>
       {onEdit && <EditButton onClick={onEdit} label="Урилгын үг засах" className="mt-8" />}
     </RevealSection>
   );

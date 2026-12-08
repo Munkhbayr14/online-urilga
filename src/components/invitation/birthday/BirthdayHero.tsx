@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { formatDotDate, formatLongDate, getEventDateParts } from "@/lib/date";
 import type { BirthdayLayout, InvitationPhoto, TemplateOf } from "@/types/invitation";
+import { CoverActions, CoverPlaceholder } from "../CoverControls";
 import { CoverPhoto } from "../CoverPhoto";
 import { FitName, heroItem, Ornament } from "../primitives";
 
@@ -53,10 +54,12 @@ function Candle({ template, cover }: Props) {
       <motion.p variants={heroItem} className="mt-8 text-[11px] font-semibold tracking-[0.3em] text-(--inv-accent) uppercase short:mt-0">
         {eyebrow}
       </motion.p>
-      {cover && (
+      {cover ? (
         <div className="mt-6">
           <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" />
         </div>
+      ) : (
+        <CoverPlaceholder />
       )}
       <motion.div variants={heroItem} className={`relative mx-auto w-fit ${cover ? "mt-2" : "mt-6 short:mt-2"}`}>
         {/* Candle */}
@@ -100,13 +103,16 @@ function Neon({ template, cover }: Props) {
       <motion.p variants={heroItem} className="text-xs font-semibold tracking-[0.35em] text-[#4FE3FF] uppercase [text-shadow:0_0_0.8em_#4FE3FF]">
         {eyebrow}
       </motion.p>
-      {cover && (
+      {cover ? (
         <motion.div
           variants={heroItem}
           className="relative mx-auto mt-6 h-[clamp(9rem,24dvh,16rem)] w-full max-w-xs overflow-hidden rounded-3xl border-2 border-[#4FE3FF] shadow-[0_0_24px_#4FE3FF66]"
         >
           <Image src={cover.url} alt={coverAlt(template)} fill unoptimized priority sizes="20rem" className="object-cover" />
+          <CoverActions className="absolute right-2 bottom-2 z-10" />
         </motion.div>
+      ) : (
+        <CoverPlaceholder />
       )}
       <motion.div variants={heroItem} className="mt-4 short:mt-1">
         {/* Glass tube: pale core, coloured halo */}
@@ -147,10 +153,12 @@ function Jubilee({ template, cover }: Props) {
       <motion.p variants={heroItem} className="text-sm font-semibold tracking-[0.24em] text-(--inv-accent) uppercase">
         {eyebrow}
       </motion.p>
-      {cover && (
+      {cover ? (
         <div className="mt-6">
           <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" />
         </div>
+      ) : (
+        <CoverPlaceholder />
       )}
       <motion.div
         variants={heroItem}

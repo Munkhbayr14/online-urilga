@@ -44,16 +44,16 @@ function Lights({ items }: { items: ScheduleItem[] }) {
   );
 }
 
-/** A printed programme: title, dotted leader, time. */
+/** A printed programme: title on the left, time on the right. */
 function Programme({ items }: { items: ScheduleItem[] }) {
   return (
-    <div className="mx-auto max-w-xl rounded-2xl border border-(--inv-accent)/45 p-1.5">
-      <ol className="rounded-xl bg-(--inv-card) px-5 py-7 sm:px-8">
+    <div className="mx-auto max-w-xl">
+      <ol className="rounded-[2.5rem] bg-(--inv-card) px-6 py-10 sm:px-10">
         {items.map((entry, index) => (
           <motion.li key={index} className="pb-6 last:pb-0" {...rowReveal(index)}>
             <div className="flex items-baseline gap-2">
               <p className="font-serif min-w-0 text-xl leading-snug break-words">{entry.title}</p>
-              <span aria-hidden className="min-w-4 flex-1 border-b-2 border-dotted border-(--inv-accent)/45" />
+              <span aria-hidden className="min-w-4 flex-1" />
               <time className="font-serif shrink-0 text-xl text-(--inv-accent) lining-nums tabular-nums">{entry.time}</time>
             </div>
             <Description text={entry.description} className="pr-16" />
@@ -64,12 +64,12 @@ function Programme({ items }: { items: ScheduleItem[] }) {
   );
 }
 
-/** A contents page: rows between hairlines. */
+/** A contents page: airy rows, no rules. */
 function Index({ items }: { items: ScheduleItem[] }) {
   return (
-    <ol className="mx-auto max-w-xl border-t border-(--inv-fg)">
+    <ol className="mx-auto max-w-xl">
       {items.map((entry, index) => (
-        <motion.li key={index} className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-(--inv-line) py-5" {...rowReveal(index)}>
+        <motion.li key={index} className="grid grid-cols-[4.5rem_1fr] gap-4 py-5" {...rowReveal(index)}>
           <time className="text-lg font-extrabold text-(--inv-accent) tabular-nums">{entry.time}</time>
           <div className="min-w-0">
             <p className="text-lg leading-snug font-bold break-words">{entry.title}</p>

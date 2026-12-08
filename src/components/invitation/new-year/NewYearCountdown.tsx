@@ -47,11 +47,11 @@ function Flip({ parts }: { parts: Duration | null }) {
   );
 }
 
-/** One printed strip with perforations between the units. */
+/** One soft printed strip. */
 function Stub({ parts }: { parts: Duration | null }) {
   return (
-    <div className="rounded-2xl border border-(--inv-accent)/45 p-1.5" role="timer" aria-live="off">
-      <div className="grid grid-cols-4 divide-x divide-dashed divide-(--inv-accent)/45 rounded-xl bg-(--inv-card) py-5">
+    <div role="timer" aria-live="off">
+      <div className="grid grid-cols-4 rounded-full bg-(--inv-card) px-3 py-7">
         {COUNTDOWN_UNITS.map(({ key, label }) => (
           <div key={key} className="text-center">
             <p className="font-serif text-[clamp(2.25rem,10vw,3.75rem)] leading-none lining-nums tabular-nums">{showUnit(parts?.[key])}</p>
@@ -68,7 +68,7 @@ function DaysLeft({ parts }: { parts: Duration | null }) {
   // On the last day the hours take the big slot.
   const lastDay = parts?.days === 0;
   return (
-    <div className="mx-auto max-w-xl border-y border-(--inv-fg) py-6" role="timer" aria-live="off">
+    <div className="mx-auto max-w-xl" role="timer" aria-live="off">
       <p className="flex items-baseline justify-center gap-3">
         <span className="text-[clamp(5rem,30vw,10rem)] leading-none font-extrabold tracking-[-0.05em] text-(--inv-accent) tabular-nums">
           {showUnit(lastDay ? parts?.hours : parts?.days)}

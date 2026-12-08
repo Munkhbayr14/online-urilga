@@ -21,7 +21,7 @@ const STYLES: Record<BirthdayLayout, { list: string; unit: string; digit: string
   // Two by two on phones, so the figures stay large for older eyes.
   jubilee: {
     list: "grid-cols-2 gap-3 sm:grid-cols-4",
-    unit: "border-y border-[#B8893A] bg-(--inv-card) py-5",
+    unit: "rounded-[2rem] bg-[#B8893A]/10 py-6",
     digit: "font-serif text-6xl font-semibold text-(--inv-accent) lining-nums",
     label: "text-sm",
   },

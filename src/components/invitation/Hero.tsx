@@ -7,6 +7,7 @@ import { formatDotDate, getEventDateParts } from "@/lib/date";
 import { fontClass, isBirthdayLayout, isHaircutLayout, isNewYearLayout, isWeddingLayout, motifStyle } from "@/lib/theme";
 import type { InvitationPhoto, InvitationTemplate } from "@/types/invitation";
 import { BirthdayHero } from "./birthday/BirthdayHero";
+import { CoverPlaceholder } from "./CoverControls";
 import { CoverPhoto } from "./CoverPhoto";
 import { NewYearHero } from "./new-year/NewYearHero";
 import { HaircutHero } from "./haircut/HaircutHero";
@@ -33,7 +34,7 @@ function HeroHeadline({
       const { bride, groom, quote } = template.sampleData;
       return (
         <>
-          {cover && <CoverPhoto photo={cover} alt={`${bride}, ${groom} нарын зураг`} shape="arch" />}
+          {cover ? <CoverPhoto photo={cover} alt={`${bride}, ${groom} нарын зураг`} shape="arch" /> : <CoverPlaceholder />}
           <motion.h1 variants={item} className={`${headingFont} text-[clamp(2.5rem,min(11vw,12dvh),6.5rem)] leading-[0.95]`}>
             <span className="block">{bride}</span>
             <span className="my-2 block text-[0.55em] italic text-(--inv-accent)">&amp;</span>
@@ -107,7 +108,7 @@ function HeroHeadline({
       const { childName, childAge, father, mother } = template.sampleData;
       return (
         <>
-          {cover && <CoverPhoto photo={cover} alt={`${childName}-ийн зураг`} shape="circle" />}
+          {cover ? <CoverPhoto photo={cover} alt={`${childName}-ийн зураг`} shape="circle" /> : <CoverPlaceholder />}
           <motion.span
             variants={item}
             className="inline-flex rounded-full border border-(--inv-accent)/50 px-4 py-1 text-sm font-medium text-(--inv-accent)"
@@ -197,7 +198,7 @@ export function Hero({
         {(!layout || layout === "midnight") && (
           <motion.div
             variants={item}
-            className="mx-auto mt-10 inline-flex items-center gap-2 border-y border-(--inv-accent)/30 px-2 py-3 text-sm tracking-[0.06em] whitespace-nowrap text-(--inv-fg) min-[400px]:gap-3 min-[400px]:tracking-[0.12em] sm:gap-4 sm:text-base short:mt-6"
+            className="mx-auto mt-10 inline-flex items-center gap-2 rounded-full bg-(--inv-accent)/10 px-5 py-3 text-sm tracking-[0.06em] whitespace-nowrap text-(--inv-fg) min-[400px]:gap-3 min-[400px]:tracking-[0.12em] sm:gap-4 sm:text-base short:mt-6"
           >
             <span>{formatDotDate(date)}</span>
             <span aria-hidden className="size-1 rotate-45 bg-(--inv-accent)" />

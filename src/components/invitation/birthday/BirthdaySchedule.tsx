@@ -22,7 +22,7 @@ function Bubbles({ items }: { items: ScheduleItem[] }) {
   return (
     <ol className="mx-auto max-w-xl space-y-3">
       {items.map((entry, index) => (
-        <motion.li key={index} className="flex items-center gap-4 rounded-[2rem] bg-(--inv-card) p-3 pr-5 shadow-sm" {...rowReveal(index)}>
+        <motion.li key={index} className="flex items-center gap-4 py-2" {...rowReveal(index)}>
           <time
             className="font-display grid size-16 shrink-0 place-items-center rounded-full text-xs font-bold text-[#4A2E2E] tabular-nums"
             style={{ background: TINTS[index % TINTS.length] }}
@@ -44,7 +44,7 @@ function Setlist({ items }: { items: ScheduleItem[] }) {
   return (
     <ol className="mx-auto max-w-xl">
       {items.map((entry, index) => (
-        <motion.li key={index} className="border-b border-(--inv-accent)/35 py-5 last:border-b-0" {...rowReveal(index)}>
+        <motion.li key={index} className="py-6" {...rowReveal(index)}>
           <time className="font-display text-3xl font-bold text-(--inv-accent) tabular-nums [text-shadow:0_0_0.5em_var(--inv-accent)]">
             {entry.time}
           </time>
@@ -59,9 +59,9 @@ function Setlist({ items }: { items: ScheduleItem[] }) {
 /** Generous type and clear separation. */
 function LargePrint({ items }: { items: ScheduleItem[] }) {
   return (
-    <ol className="mx-auto max-w-xl divide-y divide-[#B8893A]/60 border-y-2 border-[#B8893A]">
+    <ol className="mx-auto max-w-xl space-y-4">
       {items.map((entry, index) => (
-        <motion.li key={index} className="py-6 text-center" {...rowReveal(index)}>
+        <motion.li key={index} className="rounded-[2rem] bg-[#B8893A]/10 px-4 py-7 text-center" {...rowReveal(index)}>
           <time className="font-serif text-4xl font-semibold text-(--inv-accent) lining-nums tabular-nums">{entry.time}</time>
           <p className="font-serif mt-1 text-2xl leading-snug font-semibold break-words">{entry.title}</p>
           {entry.description && <p className="mt-1 text-base break-words text-(--inv-fg-2)">{entry.description}</p>}

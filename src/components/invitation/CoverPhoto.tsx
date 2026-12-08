@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { InvitationPhoto } from "@/types/invitation";
+import { CoverActions } from "./CoverControls";
 import { heroItem } from "./primitives";
 
 /** The host's cover photo: an arch for weddings, a circle otherwise. Sized by viewport height too, for landscape phones. */
@@ -32,6 +33,7 @@ export function CoverPhoto({
         <Image src={photo.url} alt={alt} fill unoptimized priority sizes="21rem" className="object-cover" />
       </div>
       {children}
+      <CoverActions />
     </motion.div>
   );
 }

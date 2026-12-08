@@ -15,10 +15,12 @@ const noop = () => {};
 /** What a guest sees at /i/[slug]: the sealed envelope, then the invitation with its music. */
 export function PublishedInvitation({
   template,
+  cover,
   photos,
   slug,
 }: {
   template: InvitationTemplate;
+  cover?: InvitationPhoto;
   photos: InvitationPhoto[];
   slug: string;
 }) {
@@ -29,14 +31,17 @@ export function PublishedInvitation({
   const album = useMemo<PhotoAlbum>(
     () => ({
       photos,
+      cover,
+      setCover: async () => {},
+      removeCover: noop,
       isProcessing: false,
       error: null,
       add: async () => {},
       remove: noop,
-      makeCover: noop,
       clearError: noop,
+      move: noop,
     }),
-    [photos],
+    [photos, cover],
   );
 
   // The sealed envelope fills the screen; the page scrolls once it is open.
@@ -78,7 +83,7 @@ export function PublishedInvitation({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
-            <InvitationCanvas template={template} album={album} rsvpEndpoint={`/api/i/${slug}/rsvp`} />
+            <InvitationCanvas template={template} album={album} cover={cover} rsvpEndpoint={`/api/i/${slug}/rsvp`} />
           </motion.div>
         )}
       </main>

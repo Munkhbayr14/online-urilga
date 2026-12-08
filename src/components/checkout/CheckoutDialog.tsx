@@ -6,13 +6,13 @@ import {
   CalendarDays,
   Check,
   CircleAlert,
-  Copy,
   ExternalLink,
   ImageIcon,
   Info,
   Loader2,
   MapPin,
   PartyPopper,
+  Plus,
   QrCode,
   RefreshCw,
   Share2,
@@ -24,21 +24,29 @@ import { getTemplateById } from "@/data/templates";
 import { SM_UP, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useLocalOrder, type LocalOrder } from "@/hooks/useOrders";
 import { formatDotDate, getEventDateParts } from "@/lib/date";
+import { moveDraft } from "@/hooks/useInvitationContent";
 import { formatPrice } from "@/lib/format";
-import { ApiError, createOrder, fetchOrder, simulatePayment, updateOrder } from "@/lib/orderApi";
+import { ApiError, createOrder, fetchOrder, fetchRsvps, simulatePayment, updateOrder } from "@/lib/orderApi";
 import { eventTitle } from "@/lib/theme";
 import type { EditorSection, InvitationPhoto, InvitationTemplate } from "@/types/invitation";
 import type { OrderResponse } from "@/types/order";
 import { GuestList } from "./GuestList";
+import { LinkField } from "./LinkField";
 
 interface CheckoutDialogProps {
   open: boolean;
   /** The design with the host's text applied. */
   template: InvitationTemplate;
   photos: InvitationPhoto[];
+  /** undefined: unchanged since publishing; null: removed. */
+  cover: InvitationPhoto | null | undefined;
   isCustomized: boolean;
   onClose: () => void;
   onEdit: (section: EditorSection) => void;
+  /** A new invitation just got its address. */
+  onCreated: (slug: string) => void;
+  /** Leave this invitation as it is and start another. */
+  onNew: () => void;
 }
 
 type View = "review" | "paying" | "done";
@@ -81,7 +89,7 @@ export function CheckoutDialog(props: CheckoutDialogProps) {
   );
 }
 
-function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: CheckoutDialogProps) {
+function CheckoutPanel({ template, photos, cover, isCustomized, onClose, onEdit, onCreated, onNew }: CheckoutDialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const { order, remember, forget } = useLocalOrder(template.categoryId);
@@ -146,7 +154,7 @@ function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: Chec
         },
         (err: unknown) => {
           if (signal?.aborted) return;
-          if (err instanceof ApiError && err.status === 404) forget();
+          if (err instanceof ApiError && err.status === 404) forget(slug);
         },
       );
     },
@@ -187,8 +195,12 @@ function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: Chec
     setError(null);
     try {
       const res = order
-        ? await updateOrder(order.slug, order.editToken, template, photos, keepPhotos)
-        : await createOrder(template, photos);
+        ? await updateOrder(order.slug, order.editToken, template, photos, keepPhotos, cover)
+        : await createOrder(template, photos, cover);
+      if (!order) {
+        moveDraft(template.categoryId, res.slug);
+        onCreated(res.slug);
+      }
       remember(res, template.id);
       setResponse(res);
       if (res.status === "paid") {
@@ -199,7 +211,8 @@ function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: Chec
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 404 && order) {
-        forget();
+        moveDraft(order.slug, template.categoryId);
+        forget(order.slug);
         setError("Өмнөх захиалга олдсонгүй. Дахин дарж шинээр үүсгэнэ үү.");
       } else {
         setError(err instanceof Error ? err.message : "Алдаа гарлаа. Дахин оролдоно уу.");
@@ -270,6 +283,7 @@ function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: Chec
           <ReviewView
             template={template}
             photos={photos}
+            hasCover={cover === undefined ? Boolean(order?.coverUrl) : cover !== null}
             order={order}
             isCustomized={isCustomized}
             keepPhotos={keepPhotos}
@@ -293,6 +307,8 @@ function CheckoutPanel({ template, photos, isCustomized, onClose, onEdit }: Chec
         )}
         {view === "done" && order && (
           <DoneView
+            key={order.slug}
+            onNew={onNew}
             order={order}
             title={eventTitle(template)}
             updated={updated}
@@ -330,6 +346,7 @@ function Notice({ tone, children, action }: { tone: "warn" | "info"; children: R
 function ReviewView({
   template,
   photos,
+  hasCover,
   order,
   isCustomized,
   keepPhotos,
@@ -341,6 +358,7 @@ function ReviewView({
 }: {
   template: InvitationTemplate;
   photos: InvitationPhoto[];
+  hasCover: boolean;
   order: LocalOrder | undefined;
   isCustomized: boolean;
   keepPhotos: boolean;
@@ -386,7 +404,12 @@ function ReviewView({
           <SummaryRow icon={MapPin} label="Байршил">
             {sampleData.venue.name || "—"}
           </SummaryRow>
-          <SummaryRow icon={ImageIcon} label="Зураг">
+          {template.categoryId !== "new-year" && (
+            <SummaryRow icon={ImageIcon} label="Нүүр">
+              {hasCover ? "Нүүр зурагтай" : "Зураггүй"}
+            </SummaryRow>
+          )}
+          <SummaryRow icon={ImageIcon} label="Цомог">
             {photoCount ? `${photoCount} зураг${keepPhotos ? " (өмнө нийтэлсэн)" : ""}` : "Зураггүй"}
           </SummaryRow>
         </dl>
@@ -635,36 +658,32 @@ function DoneView({
   title,
   updated,
   onPublishChanges,
+  onNew,
 }: {
   order: LocalOrder;
   title: string;
   updated: boolean;
   onPublishChanges: () => void;
+  onNew: () => void;
 }) {
-  const [url] = useState(() => `${window.location.origin}${order.path}`);
-  const [copied, setCopied] = useState(false);
   const [canShare] = useState(() => typeof navigator.share === "function");
-  const inputRef = useRef<HTMLInputElement>(null);
+  // The key sits after "#": it never reaches server logs, and it can only read.
+  const hostPath = order.viewKey ? `/my/${order.slug}#${order.viewKey}` : null;
+  const fetchAnswers = useCallback(
+    (signal?: AbortSignal) => fetchRsvps(order.slug, order.editToken, signal),
+    [order.slug, order.editToken],
+  );
 
-  async function copy() {
+  async function share(path: string, text: string) {
     try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      // Older browsers / insecure origins: select it so the host can copy by hand.
-      inputRef.current?.select();
-      return;
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  }
-
-  async function share() {
-    try {
-      await navigator.share({ title, text: `${title} — урилга`, url });
+      await navigator.share({ title, text, url: `${window.location.origin}${path}` });
     } catch {
       // Cancelled.
     }
   }
+
+  const primary = "flex h-12 items-center justify-center gap-2 rounded-full bg-neutral-950 text-sm font-semibold text-white transition hover:bg-neutral-800";
+  const secondary = "flex h-12 items-center justify-center gap-2 rounded-full bg-neutral-100 text-sm font-semibold transition hover:bg-neutral-200";
 
   return (
     <div className="space-y-5 pt-2">
@@ -672,71 +691,61 @@ function DoneView({
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
           <PartyPopper className="size-8" aria-hidden />
         </span>
-        <p className="mt-4 text-sm leading-relaxed text-neutral-600" role="status">
+        <p className="mt-3 text-base font-semibold text-balance break-words">{order.title ?? title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-neutral-600" role="status">
           {updated
             ? "Өөрчлөлт нийтлэгдлээ. Зочид шинэ хувилбарыг харна."
             : "Энэ холбоосыг зочиддоо Messenger, Viber, SMS-ээр илгээгээрэй."}
         </p>
       </div>
 
-      <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-1.5 pl-4">
-        <input
-          ref={inputRef}
-          readOnly
-          value={url}
-          aria-label="Урилгын холбоос"
-          onFocus={(event) => event.target.select()}
-          className="min-w-0 flex-1 bg-transparent text-sm font-medium text-neutral-900 outline-none"
-        />
-        <button
-          type="button"
-          onClick={copy}
-          className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold transition ${
-            copied ? "bg-emerald-600 text-white" : "bg-neutral-950 text-white hover:bg-neutral-800"
-          }`}
-        >
-          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
-          {copied ? "Хуулсан" : "Хуулах"}
-        </button>
-      </div>
-      <span className="sr-only" aria-live="polite">
-        {copied ? "Холбоос хуулагдлаа" : ""}
-      </span>
+      <LinkField label="Зочдод илгээх урилгын холбоос" path={order.path} />
 
       <div className={`grid gap-2 ${canShare ? "grid-cols-2" : "grid-cols-1"}`}>
         {canShare && (
-          <button
-            type="button"
-            onClick={share}
-            className="flex h-12 items-center justify-center gap-2 rounded-full bg-neutral-950 text-sm font-semibold text-white transition hover:bg-neutral-800"
-          >
+          <button type="button" onClick={() => share(order.path, `${title} — урилга`)} className={primary}>
             <Share2 className="size-4" aria-hidden />
             Хуваалцах
           </button>
         )}
-        <a
-          href={order.path}
-          target="_blank"
-          rel="noopener"
-          className="flex h-12 items-center justify-center gap-2 rounded-full border border-neutral-200 text-sm font-semibold transition hover:bg-neutral-50"
-        >
+        <a href={order.path} target="_blank" rel="noopener" className={secondary}>
           <ExternalLink className="size-4" aria-hidden />
           Нээж харах
         </a>
       </div>
 
-      <GuestList slug={order.slug} editToken={order.editToken} />
+      {hostPath && (
+        <div className="space-y-2.5 rounded-3xl bg-amber-50 p-4">
+          <LinkField label="Ирцээ харах холбоос (зөвхөн танд)" path={hostPath} />
+          <p className="text-xs leading-relaxed text-amber-950">
+            Өөр рүүгээ илгээж хадгалаарай: ямар ч утаснаас нээхэд ирц шууд гарна. <b>Зочдод бүү илгээгээрэй.</b>
+          </p>
+          {canShare && (
+            <button type="button" onClick={() => share(hostPath, `${title} — ирцийн хариу`)} className={`${primary} w-full`}>
+              <Share2 className="size-4" aria-hidden />
+              Өөр рүүгээ илгээх
+            </button>
+          )}
+        </div>
+      )}
+
+      <GuestList slug={order.slug} fetchAnswers={fetchAnswers} />
 
       <div className="rounded-2xl bg-neutral-50 px-4 py-3.5 text-xs leading-relaxed text-neutral-600">
         <p>
           Урилгаа засвал <b>«Өөрчлөлтөө нийтлэх»</b> дарж шинэчилнэ. Холбоос өөрчлөгдөхгүй, дахин төлөх шаардлагагүй.
         </p>
-        <p className="mt-1.5">Засах эрх зөвхөн энэ төхөөрөмж дээр хадгалагдсан.</p>
+        <p className="mt-1.5">Урилгаа засах эрх зөвхөн энэ төхөөрөмж дээр хадгалагдсан.</p>
         <button type="button" onClick={onPublishChanges} className="mt-2.5 inline-flex min-h-9 items-center gap-1.5 font-semibold text-neutral-900 underline-offset-4 hover:underline">
           <RefreshCw className="size-3.5" aria-hidden />
           Өөрчлөлтөө нийтлэх
         </button>
       </div>
+
+      <button type="button" onClick={onNew} className={`${secondary} w-full`}>
+        <Plus className="size-4" aria-hidden />
+        Шинэ урилга үүсгэх
+      </button>
     </div>
   );
 }

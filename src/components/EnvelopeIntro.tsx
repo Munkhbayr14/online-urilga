@@ -1,12 +1,13 @@
 "use client";
 
 import { motion, useAnimate, useIsPresent, useReducedMotion } from "framer-motion";
-import { MailOpen } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { withAlpha } from "@/lib/color";
 import { formatDotDate, getEventDateParts } from "@/lib/date";
 import { envelopePalette, fontClass, motifStyle, themeToCssVars } from "@/lib/theme";
 import type { InvitationTemplate } from "@/types/invitation";
+import { CornerFlourish, Grain, Reveal } from "./invitation/editorial";
+import { WaxSeal } from "./WaxSeal";
 
 export interface EnvelopeIntroHandle {
   /** Programmatically run the opening sequence (e.g. from the "Дахин нээх" button). */
@@ -22,7 +23,8 @@ interface EnvelopeIntroProps {
   ref?: Ref<EnvelopeIntroHandle>;
 }
 
-const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** Paper has weight: it swings and settles rather than easing. */
+const PAPER = { type: "spring", stiffness: 120, damping: 20 } as const;
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 // Geometry (percent of envelope height): where the flap tip / pocket "V" sit.
@@ -73,14 +75,15 @@ export function EnvelopeIntro({ template, onOpenStart, onOpened, ref }: Envelope
     );
     animate("[data-heading]", { opacity: 0, y: -16 }, { duration: 0.5 });
     animate("[data-flap-shadow]", { opacity: 0 }, { duration: 0.3 });
-    await animate("[data-flap]", { rotateX: 180 }, { duration: 0.8, ease: EASE_IN_OUT });
+    animate("[data-flap]", { rotateX: 180 }, PAPER);
+    // The card starts out while the flap is still settling, as a hand would draw it.
+    await new Promise((resolve) => window.setTimeout(resolve, 500));
 
-    // Once fully open the flap sits behind the rising card.
+    // Once open the flap sits behind the rising card.
     const flap = scope.current?.querySelector<HTMLElement>("[data-flap]");
     if (flap) flap.style.zIndex = "5";
 
-    await animate("[data-card]", { y: "-58%" }, { duration: 0.9, ease: EASE_OUT });
-    await animate("[data-card]", { scale: 1.04 }, { duration: 0.25, ease: "easeOut" });
+    await animate("[data-card]", { y: "-58%", scale: 1.05 }, PAPER);
 
     // Template may have been switched mid-animation; don't open the new one.
     if (presentRef.current) onOpened();
@@ -122,14 +125,19 @@ export function EnvelopeIntro({ template, onOpenStart, onOpened, ref }: Envelope
         style={motifStyle(theme.motif, theme.accentColor)}
       />
 
+      <CornerFlourish className="absolute top-20 left-3 size-20 opacity-50 sm:size-32 short:hidden" />
+      <CornerFlourish className="absolute top-20 right-3 size-20 -scale-x-100 opacity-50 sm:size-32 short:hidden" />
+
       {/* Heading */}
-      <div data-heading className="relative mb-8 text-center sm:mb-10 short:mb-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-(--inv-accent)">Танд урилга ирлээ</p>
-        <p className={`${headingFont} mt-3 text-2xl leading-tight text-balance sm:text-3xl short:mt-1 short:text-xl`}>{sampleData.eyebrow}</p>
+      <div data-heading className="relative mb-10 text-center short:mb-3">
+        <p className="text-[11px] tracking-[0.25em] uppercase opacity-70">Танд урилга ирлээ</p>
+        <p className="font-serif mx-auto mt-4 max-w-xl text-[2.75rem] leading-[0.95] font-light tracking-tight text-balance sm:text-6xl short:mt-1 short:text-2xl">
+          <Reveal>{sampleData.eyebrow}</Reveal>
+        </p>
       </div>
 
       {/* Envelope */}
-      {/* Mouse/touch shortcut – the labelled button below is the accessible control. */}
+      {/* The whole envelope takes a tap; the seal is the keyboard and screen-reader control. */}
       <div
         onClick={open}
         className={`group @container relative aspect-[10/7] shrink-0 rounded-md ${isOpening ? "" : "cursor-pointer"}`}
@@ -165,7 +173,7 @@ export function EnvelopeIntro({ template, onOpenStart, onOpened, ref }: Envelope
               <span className={`${headingFont} text-[clamp(13px,5.8cqw,28px)] leading-tight text-balance`}>
                 {cardHeadline(template)}
               </span>
-              <span className="h-px w-10 bg-(--inv-accent)/60" />
+              <span className="size-1 rounded-full bg-(--inv-accent)/70" />
               <span className="text-[clamp(8px,2.8cqw,12px)] tracking-wide text-(--inv-fg-2)">
                 {formatDotDate(date)} · {date.time}
               </span>
@@ -243,43 +251,25 @@ export function EnvelopeIntro({ template, onOpenStart, onOpened, ref }: Envelope
               className="absolute inset-0 animate-ping rounded-full opacity-30 [animation-duration:2.2s]"
               style={{ background: palette.seal }}
             />
-            <div
+            {/* Its click bubbles to the envelope above, which opens it. */}
+            <button
+              type="button"
               data-seal
-              className="relative grid aspect-square w-[clamp(40px,17.5cqw,84px)] place-items-center shadow-[0_6px_14px_rgb(0_0_0/0.35)] transition-transform group-hover:scale-105"
-              style={{
-                borderRadius: "48% 52% 50% 50% / 52% 48% 52% 48%",
-                background: `radial-gradient(circle at 32% 28%, ${palette.sealHighlight}, ${palette.seal} 45%, ${palette.sealShadow} 100%)`,
-              }}
+              aria-label="Урилга нээх"
+              disabled={isOpening}
+              className="relative block aspect-square w-[clamp(52px,22cqw,106px)] cursor-pointer rounded-full transition-transform group-hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/60 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-default"
             >
-              <div
-                className="grid h-[74%] w-[74%] place-items-center rounded-full border"
-                style={{ borderColor: withAlpha(palette.sealShadow, 0.55) }}
-              >
-                <span
-                  className="font-serif text-[clamp(11px,4.2cqw,20px)] font-semibold leading-none"
-                  style={{ color: palette.sealInk, textShadow: `0 1px 0 ${withAlpha(palette.sealHighlight, 0.6)}` }}
-                >
-                  {sampleData.monogram}
-                </span>
-              </div>
-            </div>
+              <WaxSeal palette={palette} monogram={sampleData.monogram} />
+            </button>
           </div>
         </motion.div>
       </div>
 
-      {/* Call to action */}
-      <div data-hint className="relative mt-8 flex flex-col items-center gap-2 sm:mt-10 short:mt-3">
-        <button
-          type="button"
-          onClick={open}
-          disabled={isOpening}
-          className="inline-flex items-center gap-2 rounded-full bg-(--inv-accent) px-6 py-3 text-sm font-semibold text-(--inv-on-accent) shadow-lg shadow-black/15 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/40 active:scale-[0.98]"
-        >
-          <MailOpen className="size-4" aria-hidden />
-          Урилга нээх
-        </button>
-        <p className="text-xs text-(--inv-fg-2) short:hidden">Лацан тамга эсвэл товчин дээр дарна уу</p>
-      </div>
+      <p data-hint className="relative mt-10 text-center text-xs tracking-[0.2em] uppercase opacity-80 sm:mt-12 short:mt-3">
+        Лацан дээр дарж нээнэ үү
+      </p>
+
+      <Grain />
     </motion.section>
   );
 }

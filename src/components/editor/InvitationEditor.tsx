@@ -5,10 +5,12 @@ import { Check, Link2, PenLine, QrCode, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getCategoryById } from "@/data/templates";
 import type { InvitationAudio } from "@/hooks/useInvitationAudio";
+import type { PhotoAlbum } from "@/hooks/usePhotoAlbums";
 import type { ContentPatch } from "@/hooks/useInvitationContent";
 import { SM_UP, useMediaQuery } from "@/hooks/useMediaQuery";
 import { fromDateTimeInputs, toDateTimeInputs } from "@/lib/date";
-import type { EditorSection, InvitationTemplate } from "@/types/invitation";
+import type { EditorSection, InvitationPhoto, InvitationTemplate } from "@/types/invitation";
+import { CoverField } from "./CoverField";
 import { EditorGroup, NumberField, PickerField, TextField } from "./fields";
 import { LocationFields } from "./LocationFields";
 import { MusicPicker } from "./MusicPicker";
@@ -35,6 +37,11 @@ interface InvitationEditorProps {
   /** Phones and tablets: a modal sheet. Desktop: a side panel beside the live invitation. */
   modal: boolean;
   template: InvitationTemplate;
+  /** The published invitation being changed; unset for a new one. */
+  editing?: string;
+  album: PhotoAlbum;
+  /** The front photo currently shown. */
+  cover?: InvitationPhoto;
   /** The page's single audio player, so listening here never doubles the sound. */
   audio: InvitationAudio;
   isCustomized: boolean;
@@ -85,7 +92,10 @@ function EditorPanel({
   request,
   modal,
   template,
+  editing,
   audio,
+  album,
+  cover,
   isCustomized,
   onChange,
   onReset,
@@ -186,7 +196,7 @@ function EditorPanel({
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-500">
             <PenLine className="size-3.5" aria-hidden />
-            {category.name}
+            {category.name} · {editing ?? "Шинэ урилга"}
           </p>
           <h2 id={titleId} className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
             Урилгаа засах
@@ -205,8 +215,7 @@ function EditorPanel({
 
       <div ref={scrollRef} onScroll={handleScroll} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <p className="px-5 pt-1 text-xs leading-relaxed text-neutral-500 sm:px-6">
-          Өөрчлөлт урилга дээр шууд харагдана. Оруулсан мэдээлэл тань «{category.name}»-ын бүх загварт адилхан хэрэглэгдэх тул
-          загвараа чөлөөтэй сольж болно.
+          Өөрчлөлт урилга дээр шууд харагдана. Оруулсан мэдээлэл тань энэ урилгад хадгалагдах тул загвараа чөлөөтэй сольж болно.
         </p>
 
         {/* Section shortcuts */}
@@ -233,6 +242,7 @@ function EditorPanel({
         <div key={`${template.categoryId}:${revision}`} className="px-5 pb-8 sm:px-6">
           {/* ------------------------------ main ------------------------------ */}
           <EditorGroup id="editor-main" title="Гол мэдээлэл">
+            {template.categoryId !== "new-year" && <CoverField album={album} cover={cover} />}
             <MainFields template={template} onChange={onChange} />
             <TextField
               label="Урилгын гарчиг"

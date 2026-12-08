@@ -86,7 +86,7 @@ export function Countdown({
 
   return (
     <RevealSection aria-labelledby="countdown-title">
-      <SectionHeading id="countdown-title" eyebrow="Цаг тоолуур" title={COUNTDOWN_TITLE[categoryId]} headingFont={headingFont} />
+      <SectionHeading id="countdown-title" eyebrow="Цаг тоолуур" title={COUNTDOWN_TITLE[categoryId]} />
       {isPast ? (
         <p className="text-center text-lg text-(--inv-fg-2)">Баярт өдөр болж өнгөрлөө. Хүрэлцэн ирсэн та бүхэнд баярлалаа!</p>
       ) : layout && isWeddingLayout(layout) ? (

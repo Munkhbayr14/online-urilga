@@ -32,7 +32,6 @@ export function ScheduleSection({
         id="schedule-title"
         eyebrow="Хөтөлбөр"
         title={title}
-        headingFont={headingFont}
         onEdit={onEdit}
         editLabel="Хөтөлбөр засах"
       />
@@ -49,8 +48,6 @@ export function ScheduleSection({
         <NewYearSchedule layout={layout} items={items} />
       ) : (
         <ol className="relative mx-auto max-w-xl">
-          {/* Vertical line */}
-          <span aria-hidden className="absolute top-2 bottom-2 left-[5.25rem] w-px bg-(--inv-accent)/30 sm:left-[6.25rem]" />
           {items.map((entry, index) => (
             <motion.li
               // Position keys: editing a title must not remount (and re-animate) the row.

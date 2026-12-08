@@ -5,14 +5,14 @@ import { Check, CircleCheck, Heart, Loader2, Send, X } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { formatIsoDay } from "@/lib/date";
 import type { GuestWish } from "@/types/order";
-import { RevealSection, SectionHeading, Surface } from "./primitives";
+import { RevealSection, SectionHeading } from "./primitives";
 
 type Attendance = "yes" | "no";
 
 const sameWish = (a: GuestWish, b: GuestWish) => a.at === b.at && a.name === b.name;
 
 const fieldClass =
-  "w-full rounded-2xl border border-(--inv-line) bg-(--inv-bg) px-4 py-3 text-(--inv-fg) placeholder:text-(--inv-fg-2)/70 transition focus:border-(--inv-accent) focus:outline-none focus:ring-4 focus:ring-(--inv-accent)/20";
+  "w-full rounded-3xl border-0 bg-(--inv-accent)/[0.08] px-5 py-3.5 text-(--inv-fg) placeholder:text-(--inv-fg-2)/70 transition focus:bg-(--inv-accent)/[0.13] focus:outline-none focus:ring-4 focus:ring-(--inv-accent)/25";
 
 /**
  * RSVP + wishes form. On a published invitation answers go to `endpoint`, which
@@ -21,11 +21,9 @@ const fieldClass =
  */
 export function RsvpSection({
   rsvpDeadline,
-  headingFont,
   endpoint,
 }: {
   rsvpDeadline: string;
-  headingFont: string;
   endpoint?: string;
 }) {
   const uid = useId();
@@ -95,12 +93,12 @@ export function RsvpSection({
 
   return (
     <RevealSection aria-labelledby="rsvp-title">
-      <SectionHeading id="rsvp-title" eyebrow="Ирц бүртгэл" title="Ирэх эсэхээ мэдэгдэнэ үү" headingFont={headingFont} />
+      <SectionHeading id="rsvp-title" eyebrow="Ирц бүртгэл" title="Ирэх эсэхээ мэдэгдэнэ үү" />
       <p className="-mt-4 mb-8 text-center text-sm text-(--inv-fg-2)">
         Хариу өгөх эцсийн хугацаа: <span className="font-semibold text-(--inv-fg)">{formatIsoDay(rsvpDeadline)}</span>
       </p>
 
-      <Surface className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-md">
         <AnimatePresence mode="wait" initial={false}>
           {submittedName ? (
             <motion.div
@@ -112,7 +110,7 @@ export function RsvpSection({
               role="status"
             >
               <CircleCheck className="mx-auto size-12 text-(--inv-accent)" aria-hidden />
-              <p className={`${headingFont} mt-4 text-2xl`}>Баярлалаа, {submittedName}!</p>
+              <p className="font-serif mt-4 text-3xl text-balance break-words">Баярлалаа, {submittedName}!</p>
               <p className="mt-2 text-(--inv-fg-2)">Таны хариуг хүлээн авлаа.</p>
               <button
                 type="button"
@@ -157,10 +155,10 @@ export function RsvpSection({
                   ).map(({ value, label, Icon }) => (
                     <label
                       key={value}
-                      className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-center text-sm leading-tight font-medium transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-(--inv-accent)/20 ${
+                      className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2.5 text-center text-sm leading-tight font-medium transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-(--inv-accent)/20 ${
                         attendance === value
-                          ? "border-(--inv-accent) bg-(--inv-accent) text-(--inv-on-accent)"
-                          : "border-(--inv-line) bg-(--inv-bg) hover:border-(--inv-accent)/60"
+                          ? "bg-(--inv-accent) text-(--inv-on-accent)"
+                          : "bg-(--inv-accent)/[0.08] hover:bg-(--inv-accent)/15"
                       }`}
                     >
                       <input
@@ -242,18 +240,18 @@ export function RsvpSection({
             </motion.form>
           )}
         </AnimatePresence>
-      </Surface>
+      </div>
 
       {/* Wishes wall */}
-      <div className="mx-auto mt-12 max-w-xl">
-        <h3 className="flex items-center justify-center gap-2 text-sm font-semibold tracking-[0.2em] text-(--inv-fg-2) uppercase">
+      <div className="mx-auto mt-24 max-w-xl text-center">
+        <h3 className="flex items-center justify-center gap-2 text-[11px] tracking-[0.25em] uppercase opacity-70">
           <Heart className="size-4 text-(--inv-accent)" aria-hidden />
           Ерөөл, мэндчилгээ
         </h3>
         {wishes.length === 0 ? (
           <p className="mt-4 text-center text-sm text-(--inv-fg-2)">Анхны ерөөлийг та үлдээгээрэй.</p>
         ) : (
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-12 space-y-14">
             <AnimatePresence initial={false}>
               {wishes.map((w) => (
                 <motion.li
@@ -261,10 +259,9 @@ export function RsvpSection({
                   layout
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-(--inv-line) bg-(--inv-card) p-4"
                 >
-                  <p className="leading-relaxed break-words whitespace-pre-line">“{w.wish}”</p>
-                  <p className="mt-2 text-sm font-semibold break-words text-(--inv-accent)">— {w.name}</p>
+                  <p className="font-serif text-3xl leading-snug font-light text-pretty break-words whitespace-pre-line italic">“{w.wish}”</p>
+                  <p className="mt-4 text-[11px] font-semibold tracking-[0.25em] break-words text-(--inv-accent) uppercase">{w.name}</p>
                 </motion.li>
               ))}
             </AnimatePresence>

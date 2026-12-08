@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Scissors } from "lucide-react";
 import { formatDotDate, formatLongDate, getEventDateParts } from "@/lib/date";
 import type { HaircutLayout, InvitationPhoto, TemplateOf } from "@/types/invitation";
+import { CoverPlaceholder } from "../CoverControls";
 import { CoverPhoto } from "../CoverPhoto";
 import { FitName, heroItem } from "../primitives";
 import { Knot } from "./Knot";
@@ -44,20 +45,20 @@ function Parents({ template, className = "" }: { template: Template; className?:
   );
 }
 
-/** A gold double frame knotted at the corners, with the hadag and the scissors of the rite. */
+/** A soft gold frame knotted at head and foot, with the hadag and the scissors of the rite. */
 function Heritage({ template, cover }: Props) {
   const { eyebrow, childName, childAge, eventDate } = template.sampleData;
   const date = getEventDateParts(eventDate);
 
   return (
-    <motion.div variants={heroItem} className="relative mx-auto w-full max-w-sm border-2 border-(--inv-accent) p-1.5">
-      {["-top-4 -left-4 bg-(--inv-bg)", "-top-4 -right-4 bg-(--inv-bg)", "-bottom-4 -left-4 bg-(--inv-bg-2)", "-bottom-4 -right-4 bg-(--inv-bg-2)"].map((corner) => (
-        <span key={corner} className={`absolute ${corner} grid size-9 place-items-center rounded-full text-(--inv-accent)`}>
+    <motion.div variants={heroItem} className="relative mx-auto w-full max-w-sm rounded-[2.5rem] border-[0.5px] border-(--inv-accent)/60 p-1.5">
+      {["-top-4.5 bg-(--inv-bg)", "-bottom-4.5 bg-(--inv-bg-2)"].map((corner) => (
+        <span key={corner} className={`absolute left-1/2 -translate-x-1/2 ${corner} grid size-9 place-items-center rounded-full text-(--inv-accent)`}>
           <Knot />
         </span>
       ))}
-      <div className="border border-(--inv-accent)/60 px-4 py-9 short:py-4">
-        {cover && <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" />}
+      <div className="px-4 py-9 short:py-4">
+        {cover ? <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" /> : <CoverPlaceholder />}
         <p className="mx-auto max-w-[15rem] text-[11px] font-semibold tracking-[0.28em] text-(--inv-accent) uppercase">{eyebrow}</p>
 
         {/* Хайч on a blue хадаг */}
@@ -72,7 +73,7 @@ function Heritage({ template, cover }: Props) {
           <FitName text={childName} glyph={0.58} />
         </h1>
         <p className="font-serif mt-3 text-2xl lining-nums">{childAge} · Үсний найр</p>
-        <Parents template={template} className="mt-6 border-y border-(--inv-accent)/40 py-4 short:mt-3 short:py-2" />
+        <Parents template={template} className="mt-8 short:mt-3" />
         <p className="font-serif mt-6 text-xl lining-nums short:mt-3">{formatLongDate(date)}</p>
         <p className="mt-1 text-sm text-(--inv-fg-2)">
           {date.weekday} · {date.time}
@@ -95,10 +96,12 @@ function Party({ template, cover }: Props) {
       >
         {eyebrow}
       </motion.p>
-      {cover && (
+      {cover ? (
         <div className="mt-6">
           <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" />
         </div>
+      ) : (
+        <CoverPlaceholder />
       )}
       <motion.div variants={heroItem} className={`mx-auto w-fit rotate-6 short:mt-2 ${cover ? "-mt-2" : "mt-7"}`}>
         <div className="grid size-24 place-items-center rounded-full border-4 border-dashed border-white bg-(--inv-accent) text-white shadow-xl short:size-16">
@@ -119,7 +122,7 @@ function Party({ template, cover }: Props) {
       </motion.p>
       <motion.div variants={heroItem} className="mx-auto mt-6 w-full max-w-sm rounded-3xl bg-(--inv-card) p-4 shadow-lg short:mt-3">
         <Parents template={template} />
-        <p className="mt-3 border-t-2 border-dotted border-(--inv-accent)/50 pt-3 text-sm font-bold">
+        <p className="mt-4 text-sm font-bold">
           {formatDotDate(date)} · {date.weekday} · {date.time}
         </p>
       </motion.div>
@@ -159,10 +162,12 @@ function Steppe({ template, cover }: Props) {
       <motion.p variants={heroItem} className="text-[11px] font-semibold tracking-[0.3em] text-(--inv-accent) uppercase">
         {eyebrow}
       </motion.p>
-      {cover && (
+      {cover ? (
         <div className="mt-5">
           <CoverPhoto photo={cover} alt={coverAlt(template)} shape="circle" />
         </div>
+      ) : (
+        <CoverPlaceholder />
       )}
       <motion.h1
         variants={heroItem}
@@ -178,7 +183,7 @@ function Steppe({ template, cover }: Props) {
         {/* The ground carries on under the details */}
         <div className="bg-[#2E7D5B] px-6 pt-2 pb-5 text-white short:pb-2">
           <Parents template={template} className="[&_dt]:text-white/75" />
-          <p className="mt-3 border-t border-white/35 pt-3 text-sm font-semibold tabular-nums">
+          <p className="mt-4 text-sm font-semibold tabular-nums">
             {formatDotDate(date)} · {date.weekday} · {date.time}
           </p>
         </div>

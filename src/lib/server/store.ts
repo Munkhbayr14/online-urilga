@@ -35,6 +35,8 @@ export interface InvitationRecord {
   /** Sanitized host text (see `applyDraft`). */
   content: Record<string, unknown>;
   photos: StoredPhoto[];
+  /** The front photo. null: none. Unset (older records): the first of `photos` doubles as it. */
+  cover?: StoredPhoto | null;
   amount: number;
   status: OrderStatus;
   invoice: StoredInvoice | null;
@@ -112,6 +114,16 @@ export async function createRecord(
   return { record, editToken };
 }
 
+/** Derived from the edit token's hash, so it opens the answers but can never edit. */
+export const viewKeyOf = (record: InvitationRecord) =>
+  createHash("sha256").update(`view:${record.editTokenHash}`).digest("base64url");
+
+export function viewKeyMatches(record: InvitationRecord, key: string | null): boolean {
+  const expected = Buffer.from(viewKeyOf(record));
+  const given = Buffer.from(key ?? "");
+  return expected.length === given.length && timingSafeEqual(expected, given);
+}
+
 /* --------------------------------- photos -------------------------------- */
 
 export async function savePhoto(slug: string, bytes: Uint8Array): Promise<string> {
@@ -161,3 +173,7 @@ export function addRsvp(slug: string, rsvp: RsvpRecord): Promise<void> {
   rsvpQueue.set(slug, write);
   return write;
 }
+
+/** The photo on the front of the invitation, whichever way the record stores it. */
+export const coverOf = (record: InvitationRecord): StoredPhoto | null =>
+  record.cover === undefined ? (record.photos[0] ?? null) : record.cover;

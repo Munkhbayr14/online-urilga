@@ -43,8 +43,8 @@ function Stripes({ items }: { items: ScheduleItem[] }) {
   return (
     <ol className="mx-auto max-w-xl space-y-3">
       {items.map((entry, index) => (
-        <motion.li key={index} className="flex overflow-hidden rounded-3xl bg-(--inv-card) shadow-md" {...rowReveal(index)}>
-          <span aria-hidden className="w-3 shrink-0" style={{ background: STRIPES[index % STRIPES.length] }} />
+        <motion.li key={index} className="flex gap-1" {...rowReveal(index)}>
+          <span aria-hidden className="mt-6 size-4 shrink-0 rounded-full" style={{ background: STRIPES[index % STRIPES.length] }} />
           <div className="min-w-0 px-5 py-4">
             <time className="font-display text-sm font-bold tabular-nums">{entry.time}</time>
             <p className="mt-1 text-lg leading-snug font-extrabold break-words">{entry.title}</p>
@@ -56,11 +56,10 @@ function Stripes({ items }: { items: ScheduleItem[] }) {
   );
 }
 
-/** A dashed trail across the steppe, one stop per item. */
+/** Stops on the way across the steppe. */
 function Trail({ items }: { items: ScheduleItem[] }) {
   return (
     <ol className="relative mx-auto max-w-xl">
-      <span aria-hidden className="absolute top-3 bottom-3 left-[0.4375rem] border-l-2 border-dashed border-(--inv-accent)/60" />
       {items.map((entry, index) => (
         <motion.li key={index} className="relative pb-7 pl-9 last:pb-0" {...rowReveal(index)}>
           <span aria-hidden className="absolute top-1 left-0 size-4 rounded-full border-4 border-(--inv-accent) bg-(--inv-bg)" />

@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ImagePlus, Loader2, Lock, Star, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Lock, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { ACCEPTED_TYPES, MAX_PHOTOS, type PhotoAlbum } from "@/hooks/usePhotoAlbums";
 import type { CategoryId } from "@/types/invitation";
+import { Parallax } from "./editorial";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { RevealSection, SectionHeading } from "./primitives";
 
@@ -13,7 +14,7 @@ const COPY: Record<CategoryId, { eyebrow: string; title: string; empty: string }
   wedding: {
     eyebrow: "Дурсамж",
     title: "Бидний хайрын түүх",
-    empty: "Сүйн зураг, хамтдаа өнгөрүүлсэн агшнуудаа нэмээрэй. Эхний зураг урилгын нүүрэнд байрлана.",
+    empty: "Сүйн зураг, хамтдаа өнгөрүүлсэн агшнуудаа нэмээрэй.",
   },
   "new-year": {
     eyebrow: "Дурсамж",
@@ -23,12 +24,12 @@ const COPY: Record<CategoryId, { eyebrow: string; title: string; empty: string }
   birthday: {
     eyebrow: "Дурсамж",
     title: "Он жилийн агшнууд",
-    empty: "Баяр тэмдэглэж буй хүний зургийг нэмээрэй. Эхний зураг урилгын нүүрэнд байрлана.",
+    empty: "Баяр тэмдэглэж буй хүний зургийг нэмээрэй.",
   },
   haircut: {
     eyebrow: "Дурсамж",
     title: "Бидний бяцхан үр",
-    empty: "Бяцхан үрийнхээ хөөрхөн зургуудыг нэмээрэй. Эхний зураг урилгын нүүрэнд байрлана.",
+    empty: "Бяцхан үрийнхээ хөөрхөн зургуудыг нэмээрэй.",
   },
 };
 
@@ -37,22 +38,20 @@ const iconButton =
 
 interface GallerySectionProps {
   categoryId: CategoryId;
-  headingFont: string;
   album: PhotoAlbum;
   /** Host preview: upload, reorder and delete. Guests only look (and see nothing without photos). */
   editable?: boolean;
 }
 
 /** Photo gallery: in-place upload for the host, a plain album for guests. */
-export function GallerySection({ categoryId, headingFont, album, editable = true }: GallerySectionProps) {
-  const { photos, isProcessing, error, add, remove, makeCover, clearError } = album;
+export function GallerySection({ categoryId, album, editable = true }: GallerySectionProps) {
+  const { photos, isProcessing, error, add, remove, clearError } = album;
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [viewIndex, setViewIndex] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const copy = COPY[categoryId];
   const canAdd = photos.length < MAX_PHOTOS;
-  const hasCover = categoryId !== "new-year";
   const isStory = categoryId === "wedding";
 
   /** Wedding albums read like a story: a tall opener, then a staggered pair and a wide frame. */
@@ -86,7 +85,7 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
 
   return (
     <RevealSection aria-labelledby="gallery-title">
-      <SectionHeading id="gallery-title" eyebrow={copy.eyebrow} title={copy.title} headingFont={headingFont} />
+      <SectionHeading id="gallery-title" eyebrow={copy.eyebrow} title={copy.title} />
 
       {editable && (
       <input
@@ -109,8 +108,8 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
         /* ------------------------------ empty state ------------------------------ */
         <div
           {...dropHandlers}
-          className={`relative rounded-3xl border-2 border-dashed px-6 py-10 text-center transition-colors sm:py-14 ${
-            dragOver ? "border-(--inv-accent) bg-(--inv-accent)/10" : "border-(--inv-accent)/35 bg-(--inv-card)"
+          className={`relative rounded-[2.5rem] px-6 py-10 text-center transition-colors sm:py-14 ${
+            dragOver ? "bg-(--inv-accent)/15" : "bg-(--inv-accent)/[0.06]"
           }`}
         >
           {/* Three soft "polaroids" hint at what goes here */}
@@ -125,7 +124,7 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
               </span>
             ))}
           </div>
-          <p className={`${headingFont} text-2xl`}>Зургаа нэмээд урилгаа амилуулаарай</p>
+          <p className="font-serif text-3xl leading-tight text-balance">Зургаа нэмээд урилгаа амилуулаарай</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-(--inv-fg-2)">{copy.empty}</p>
           <button
             type="button"
@@ -143,7 +142,6 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
           <ul className={`grid grid-cols-2 gap-2 sm:gap-3 ${isStory ? "" : "sm:grid-cols-3"}`}>
             <AnimatePresence initial={false}>
               {photos.map((photo, i) => {
-                const isCover = hasCover && i === 0;
                 return (
                   <motion.li
                     key={photo.id}
@@ -152,39 +150,29 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className={`group relative overflow-hidden rounded-2xl bg-(--inv-card) shadow-sm ${frameClass(i)}`}
+                    className={`group relative overflow-hidden rounded-[1.25rem] bg-(--inv-card) ${frameClass(i)}`}
                   >
                     <button
                       type="button"
                       onClick={() => setViewIndex(i)}
                       aria-label={`${i + 1}-р зургийг томоор харах`}
-                      className="absolute inset-0 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/60 focus-visible:ring-inset"
+                      className="absolute inset-0 overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/60 focus-visible:ring-inset"
                     >
-                      <Image
-                        src={photo.url}
-                        alt=""
-                        fill
-                        unoptimized
-                        sizes={i === 0 || isStory ? "(min-width: 640px) 45rem, 100vw" : "(min-width: 640px) 16rem, 50vw"}
-                        className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                      />
+                      <Parallax distance={18} className="absolute inset-0">
+                        <Image
+                          src={photo.url}
+                          alt=""
+                          fill
+                          unoptimized
+                          sizes={i === 0 || isStory ? "(min-width: 640px) 45rem, 100vw" : "(min-width: 640px) 16rem, 50vw"}
+                          className="scale-[1.14] object-cover"
+                        />
+                      </Parallax>
                     </button>
-
-                    {isCover && editable && (
-                      <span className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-neutral-950/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-                        <Star className="size-3 fill-current" aria-hidden />
-                        Нүүр зураг
-                      </span>
-                    )}
 
                     {/* Edit controls – always visible (touch has no hover) */}
                     {editable && (
                     <div className="absolute top-2 right-2 flex gap-1.5">
-                      {hasCover && !isCover && (
-                        <button type="button" onClick={() => makeCover(photo.id)} aria-label="Нүүр зураг болгох" title="Нүүр зураг болгох" className={iconButton}>
-                          <Star className="size-4" aria-hidden />
-                        </button>
-                      )}
                       <button type="button" onClick={() => remove(photo.id)} aria-label="Зургийг устгах" title="Устгах" className={iconButton}>
                         <Trash2 className="size-4" aria-hidden />
                       </button>
@@ -215,7 +203,7 @@ export function GallerySection({ categoryId, headingFont, album, editable = true
                   <button
                     type="button"
                     onClick={pick}
-                    className="flex size-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-(--inv-accent)/40 text-sm font-medium text-(--inv-accent) transition hover:bg-(--inv-accent)/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/30"
+                    className="flex size-full flex-col items-center justify-center gap-2 rounded-[1.25rem] bg-(--inv-accent)/[0.07] text-sm font-medium text-(--inv-accent) transition hover:bg-(--inv-accent)/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-(--inv-accent)/30"
                   >
                     <ImagePlus className="size-6" aria-hidden />
                     Зураг нэмэх

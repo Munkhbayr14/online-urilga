@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CategoryId, InvitationPhoto } from "@/types/invitation";
+import type { InvitationPhoto } from "@/types/invitation";
 
 export const MAX_PHOTOS = 12;
 /** Longest edge after resizing – sharp on retina phones, light enough to keep a dozen in memory. */
@@ -11,16 +11,22 @@ const MAX_INPUT_BYTES = 30 * 1024 * 1024;
 export const ACCEPTED_TYPES = "image/jpeg,image/png,image/webp";
 
 export interface PhotoAlbum {
+  /** The gallery. */
   photos: InvitationPhoto[];
+  /** The front photo. undefined: not touched on this device; null: removed. */
+  cover: InvitationPhoto | null | undefined;
+  setCover: (file: File) => Promise<void>;
+  removeCover: () => void;
   isProcessing: boolean;
   error: string | null;
   add: (files: Iterable<File>) => Promise<void>;
   remove: (id: string) => void;
-  makeCover: (id: string) => void;
   clearError: () => void;
+  /** Hand the photos over when a new invitation gets its own address. */
+  move: (from: string, to: string) => void;
 }
 
-type Albums = Partial<Record<CategoryId, InvitationPhoto[]>>;
+type Albums = Partial<Record<string, InvitationPhoto[]>>;
 
 // crypto.randomUUID() needs a secure context, which a phone testing over LAN (http://192.168…) lacks.
 let photoSeq = 0;
@@ -66,11 +72,12 @@ async function resize(file: File): Promise<Omit<InvitationPhoto, "id" | "name">>
 }
 
 /**
- * Photos per event category, kept on the device only (Phase 1 has no backend).
- * The first photo of an album is its cover.
+ * Photos per invitation, kept on the device only until it is published: one
+ * cover and a gallery.
  */
-export function usePhotoAlbums(categoryId: CategoryId): PhotoAlbum {
+export function usePhotoAlbums(albumKey: string): PhotoAlbum {
   const [albums, setAlbums] = useState<Albums>({});
+  const [covers, setCovers] = useState<Partial<Record<string, InvitationPhoto | null>>>({});
   const [pending, setPending] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const albumsRef = useRef(albums);
@@ -93,7 +100,7 @@ export function usePhotoAlbums(categoryId: CategoryId): PhotoAlbum {
     async (input: Iterable<File>) => {
       setError(null);
       const files = Array.from(input);
-      const room = MAX_PHOTOS - (albumsRef.current[categoryId]?.length ?? 0);
+      const room = MAX_PHOTOS - (albumsRef.current[albumKey]?.length ?? 0);
       const problems: string[] = [];
 
       if (room <= 0) {
@@ -129,42 +136,58 @@ export function usePhotoAlbums(categoryId: CategoryId): PhotoAlbum {
       }
 
       if (added.length) {
-        setAlbums((prev) => ({ ...prev, [categoryId]: [...(prev[categoryId] ?? []), ...added] }));
+        setAlbums((prev) => ({ ...prev, [albumKey]: [...(prev[albumKey] ?? []), ...added] }));
       }
       if (problems.length) setError(problems.join(" "));
     },
-    [categoryId],
+    [albumKey],
   );
 
   const remove = useCallback(
     (id: string) => {
-      const photo = albumsRef.current[categoryId]?.find((p) => p.id === id);
+      const photo = albumsRef.current[albumKey]?.find((p) => p.id === id);
       if (!photo) return;
-      setAlbums((prev) => ({ ...prev, [categoryId]: (prev[categoryId] ?? []).filter((p) => p.id !== id) }));
+      setAlbums((prev) => ({ ...prev, [albumKey]: (prev[albumKey] ?? []).filter((p) => p.id !== id) }));
       // An already-decoded <img> keeps painting after revoke, so exit animations stay intact.
       URL.revokeObjectURL(photo.url);
       liveUrls.current.delete(photo.url);
     },
-    [categoryId],
+    [albumKey],
   );
 
-  const makeCover = useCallback(
-    (id: string) => {
-      setAlbums((prev) => {
-        const list = prev[categoryId] ?? [];
-        const photo = list.find((p) => p.id === id);
-        if (!photo) return prev;
-        return { ...prev, [categoryId]: [photo, ...list.filter((p) => p.id !== id)] };
-      });
+  const setCover = useCallback(
+    async (file: File) => {
+      setError(null);
+      if (!file.type.startsWith("image/") || file.size > MAX_INPUT_BYTES) {
+        setError(`«${file.name}» зураг биш эсвэл хэт том байна (30MB хүртэл).`);
+        return;
+      }
+      setPending((n) => n + 1);
+      try {
+        const resized = await resize(file);
+        liveUrls.current.add(resized.url);
+        setCovers((prev) => ({ ...prev, [albumKey]: { ...resized, id: `photo-${++photoSeq}`, name: file.name } }));
+      } catch {
+        setError(`«${file.name}» зургийг уншиж чадсангүй. JPG эсвэл PNG хэлбэрээр оруулна уу.`);
+      } finally {
+        setPending((n) => n - 1);
+      }
     },
-    [categoryId],
+    [albumKey],
   );
+
+  const removeCover = useCallback(() => setCovers((prev) => ({ ...prev, [albumKey]: null })), [albumKey]);
 
   const clearError = useCallback(() => setError(null), []);
-  const photos = albums[categoryId];
+  const move = useCallback((from: string, to: string) => {
+    setAlbums((prev) => (prev[from] ? { ...prev, [to]: prev[from], [from]: undefined } : prev));
+    setCovers((prev) => (prev[from] !== undefined ? { ...prev, [to]: prev[from], [from]: undefined } : prev));
+  }, []);
+  const photos = albums[albumKey];
+  const cover = covers[albumKey];
 
   return useMemo(
-    () => ({ photos: photos ?? [], isProcessing: pending > 0, error, add, remove, makeCover, clearError }),
-    [photos, pending, error, add, remove, makeCover, clearError],
+    () => ({ photos: photos ?? [], cover, setCover, removeCover, isProcessing: pending > 0, error, add, remove, clearError, move }),
+    [photos, cover, setCover, removeCover, pending, error, add, remove, clearError, move],
   );
 }

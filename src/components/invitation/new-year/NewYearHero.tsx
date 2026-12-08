@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { formatDotDate, getEventDateParts } from "@/lib/date";
 import type { NewYearLayout, TemplateOf } from "@/types/invitation";
+import { Mask } from "../editorial";
 import { heroItem } from "../primitives";
 
 type Template = TemplateOf<"new-year">;
@@ -34,7 +35,7 @@ function Midnight({ template }: { template: Template }) {
         variants={heroItem}
         className="font-display mx-auto mt-3 max-w-xl text-[clamp(1.6rem,min(6.5vw,7dvh),3.25rem)] leading-[1.15] text-balance break-words"
       >
-        {galaTitle}
+        <Mask>{galaTitle}</Mask>
       </motion.h1>
       <motion.div variants={heroItem} className="relative mt-4 short:mt-1">
         <span
@@ -74,11 +75,11 @@ function Ticket({ template }: { template: Template }) {
   return (
     <motion.div variants={heroItem} className="mx-auto w-full max-w-sm drop-shadow-[0_24px_32px_rgb(0_0_0/0.35)]">
       <div className="rounded-t-3xl bg-(--inv-card) p-3 pb-0" style={notch("bottom")}>
-        <div className="rounded-t-2xl border border-b-0 border-(--inv-accent)/45 px-4 pt-8 pb-7 short:pt-4 short:pb-3">
+        <div className="px-4 pt-8 pb-7 short:pt-4 short:pb-3">
           <p className="text-[11px] font-semibold tracking-[0.28em] text-(--inv-accent) uppercase">{eyebrow}</p>
           <p className="mt-4 text-xs tracking-[0.18em] text-(--inv-fg-2) uppercase short:mt-2">{organization}</p>
           <h1 className="font-serif mt-3 text-[clamp(2.1rem,min(10vw,9dvh),3.5rem)] leading-[1.05] text-balance break-words">
-            {galaTitle}
+            <Mask>{galaTitle}</Mask>
           </h1>
           <p
             aria-label={`${year} он`}
@@ -110,7 +111,7 @@ function Editorial({ template }: { template: Template }) {
 
   return (
     <div className="mx-auto w-full max-w-xl text-left">
-      <motion.div variants={heroItem} className="border-b border-(--inv-fg) pb-3">
+      <motion.div variants={heroItem}>
         <p className="text-sm font-semibold break-words">{organization}</p>
         <p className="mt-0.5 text-xs text-(--inv-fg-2)">{eyebrow}</p>
       </motion.div>
@@ -126,11 +127,11 @@ function Editorial({ template }: { template: Template }) {
         variants={heroItem}
         className="mt-6 text-[clamp(1.9rem,min(9vw,8dvh),3.75rem)] leading-[1.05] font-bold tracking-tight text-balance break-words short:mt-3"
       >
-        {galaTitle}
+        <Mask>{galaTitle}</Mask>
       </motion.h1>
       <motion.p
         variants={heroItem}
-        className="mt-6 flex flex-wrap justify-between gap-x-4 gap-y-1 border-y border-(--inv-fg) py-3 text-sm font-semibold tabular-nums short:mt-3"
+        className="mt-6 flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-full bg-(--inv-accent)/10 px-5 py-3 text-sm font-semibold tabular-nums short:mt-3"
       >
         <span>{formatDotDate(date)}</span>
         <span>{date.weekday}</span>
