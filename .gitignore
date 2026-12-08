@@ -43,3 +43,8 @@ next-env.d.ts
 
 # published invitations, photos and RSVPs (local file store)
 /.data/
+
+# Cloudflare (OpenNext build output, local D1/R2 state, local secrets)
+/.open-next/
+/.wrangler/
+.dev.vars*

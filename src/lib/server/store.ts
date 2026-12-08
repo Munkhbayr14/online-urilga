@@ -1,15 +1,14 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { BankApp, OrderStatus, RsvpRecord } from "@/types/order";
 
 /**
- * Invitation records on the local disk (`.data/`, or DATA_DIR).
- *
- * Fine for one server and for testing. Before running several instances or on
- * a serverless host, swap this module for a database + object storage: the
- * rest of the app only uses the functions exported here.
+ * Where invitations live: records and answers in Cloudflare D1 (binding `DB`),
+ * photos in Cloudflare R2 (binding `MEDIA`). See wrangler.jsonc and migrations/.
+ * The rest of the app only uses the functions exported here.
  */
+
+const env = async () => (await getCloudflareContext({ async: true })).env;
 
 export interface StoredPhoto {
   file: string;
@@ -46,11 +45,6 @@ export interface InvitationRecord {
   paymentId?: string;
 }
 
-const ROOT = process.env.DATA_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), ".data");
-const INVITATIONS = path.join(ROOT, "invitations");
-const PHOTOS = path.join(ROOT, "photos");
-const RSVPS = path.join(ROOT, "rsvps");
-
 /** 10 characters of lowercase letters and digits, without look-alikes (0/o, 1/l/i). */
 const SLUG_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 export const SLUG_PATTERN = /^[2-9a-hjkmnp-z]{10}$/;
@@ -70,27 +64,20 @@ export function tokenMatches(record: InvitationRecord, token: string | null): bo
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
-const recordPath = (slug: string) => path.join(INVITATIONS, `${slug}.json`);
-
-/** Write to a temp file and rename, so a crash never leaves half a record. */
-async function writeAtomic(file: string, data: string | Uint8Array) {
-  await mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${randomBytes(4).toString("hex")}.tmp`;
-  await writeFile(tmp, data);
-  await rename(tmp, file);
-}
-
 export async function getRecord(slug: string): Promise<InvitationRecord | null> {
   if (!SLUG_PATTERN.test(slug)) return null;
-  try {
-    return JSON.parse(await readFile(recordPath(slug), "utf8")) as InvitationRecord;
-  } catch {
-    return null;
-  }
+  const { DB } = await env();
+  const row = await DB.prepare("SELECT data FROM invitations WHERE slug = ?").bind(slug).first<{ data: string }>();
+  return row ? (JSON.parse(row.data) as InvitationRecord) : null;
 }
 
 export async function saveRecord(record: InvitationRecord): Promise<void> {
-  await writeAtomic(recordPath(record.slug), JSON.stringify(record));
+  const { DB } = await env();
+  await DB.prepare(
+    "INSERT INTO invitations (slug, data, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(slug) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
+  )
+    .bind(record.slug, JSON.stringify(record), new Date().toISOString())
+    .run();
 }
 
 export async function createRecord(
@@ -126,52 +113,43 @@ export function viewKeyMatches(record: InvitationRecord, key: string | null): bo
 
 /* --------------------------------- photos -------------------------------- */
 
+const photoKey = (slug: string, file: string) => `photos/${slug}/${file}`;
+
 export async function savePhoto(slug: string, bytes: Uint8Array): Promise<string> {
   const file = `${randomBytes(8).toString("hex")}.jpg`;
-  await writeAtomic(path.join(PHOTOS, slug, file), bytes);
+  const { MEDIA } = await env();
+  await MEDIA.put(photoKey(slug, file), bytes, { httpMetadata: { contentType: "image/jpeg" } });
   return file;
 }
 
 export async function deletePhotos(slug: string, files: string[]): Promise<void> {
-  await Promise.all(
-    files.filter((f) => PHOTO_PATTERN.test(f)).map((f) => rm(path.join(PHOTOS, slug, f), { force: true })),
-  );
+  const keys = files.filter((f) => PHOTO_PATTERN.test(f)).map((f) => photoKey(slug, f));
+  if (keys.length === 0) return;
+  const { MEDIA } = await env();
+  await MEDIA.delete(keys);
 }
 
-export async function readPhoto(slug: string, file: string): Promise<Buffer | null> {
+export async function readPhoto(slug: string, file: string): Promise<ArrayBuffer | null> {
   if (!SLUG_PATTERN.test(slug) || !PHOTO_PATTERN.test(file)) return null;
-  try {
-    return await readFile(path.join(PHOTOS, slug, file));
-  } catch {
-    return null;
-  }
+  const { MEDIA } = await env();
+  const object = await MEDIA.get(photoKey(slug, file));
+  return object ? object.arrayBuffer() : null;
 }
 
 /* --------------------------------- RSVPs --------------------------------- */
 
-const rsvpPath = (slug: string) => path.join(RSVPS, `${slug}.json`);
-
 /** Every answer so far, oldest first. */
 export async function getRsvps(slug: string): Promise<RsvpRecord[]> {
   if (!SLUG_PATTERN.test(slug)) return [];
-  try {
-    return JSON.parse(await readFile(rsvpPath(slug), "utf8")) as RsvpRecord[];
-  } catch (error) {
-    // No answers yet. Anything else must not pass for an empty list, or the next write would erase it.
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
+  const { DB } = await env();
+  const { results } = await DB.prepare("SELECT data FROM rsvps WHERE slug = ? ORDER BY id").bind(slug).all<{ data: string }>();
+  return results.map((row) => JSON.parse(row.data) as RsvpRecord);
 }
 
-/** Pending write per invitation, so guests answering at the same moment don't overwrite each other. */
-const rsvpQueue = new Map<string, Promise<unknown>>();
-
-export function addRsvp(slug: string, rsvp: RsvpRecord): Promise<void> {
-  const write = (rsvpQueue.get(slug) ?? Promise.resolve())
-    .catch(() => {})
-    .then(async () => writeAtomic(rsvpPath(slug), JSON.stringify([...(await getRsvps(slug)), rsvp])));
-  rsvpQueue.set(slug, write);
-  return write;
+/** One row per answer, so guests answering at the same moment never overwrite each other. */
+export async function addRsvp(slug: string, rsvp: RsvpRecord): Promise<void> {
+  const { DB } = await env();
+  await DB.prepare("INSERT INTO rsvps (slug, data) VALUES (?, ?)").bind(slug, JSON.stringify(rsvp)).run();
 }
 
 /** The photo on the front of the invitation, whichever way the record stores it. */

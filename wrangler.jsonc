@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "online-urilga",
+  // The cople.app account, which also holds the cople.app domain.
+  "account_id": "b3feb81ee10cbbea5ce16d960b8432e1",
+  "main": ".open-next/worker.js",
+  // `npm run deploy` creates the DNS record and certificate for this address.
+  "routes": [{ "pattern": "urilga.cople.app", "custom_domain": true }],
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference, required by the adapter; must match "name" above.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "online-urilga"
+    }
+  ],
+  // Invitations and answers.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "online-urilga",
+      "database_id": "a698104d-fa31-495d-ac29-8ca2b1066262",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Photos. Create it with `npx wrangler r2 bucket create online-urilga-media`.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "online-urilga-media"
+    }
+  ],
+  "vars": {
+    // Where QPay sends payment callbacks.
+    "PUBLIC_BASE_URL": "https://urilga.cople.app"
+  },
+  "observability": { "enabled": true }
+}
