@@ -5,9 +5,17 @@
   "account_id": "b3feb81ee10cbbea5ce16d960b8432e1",
   "main": ".open-next/worker.js",
   // `npm run deploy` creates the DNS record and certificate for this address.
-  "routes": [{ "pattern": "urilga.cople.app", "custom_domain": true }],
+  "routes": [
+    {
+      "pattern": "urilga.cople.app",
+      "custom_domain": true
+    }
+  ],
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -37,7 +45,11 @@
   ],
   "vars": {
     // Where QPay sends payment callbacks.
-    "PUBLIC_BASE_URL": "https://urilga.cople.app"
+    "PUBLIC_BASE_URL": "https://urilga.cople.app",
+    "QPAY_BASE_URL": "https://merchant.qpay.mn",
+    "QPAY_INVOICE_CODE": "COPLE_APP_INVOICE"
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  }
 }
