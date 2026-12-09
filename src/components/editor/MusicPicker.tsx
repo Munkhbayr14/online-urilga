@@ -2,19 +2,11 @@
 
 import { Pause, Play, VolumeX } from "lucide-react";
 import { useId, useState } from "react";
-import { musicTracks, NO_MUSIC } from "@/data/music";
+import { musicTracks, NO_MUSIC, tracksFor } from "@/data/music";
 import { getTemplateById } from "@/data/templates";
 import type { InvitationAudio } from "@/hooks/useInvitationAudio";
 import type { ContentPatch } from "@/hooks/useInvitationContent";
 import type { InvitationTemplate } from "@/types/invitation";
-
-interface Option {
-  /** undefined: follow the design's own track. */
-  id: string | undefined;
-  title: string;
-  /** "" plays nothing. */
-  url: string;
-}
 
 /** Choose the invitation's track from the ready-made list, listening as you go. */
 export function MusicPicker({
@@ -32,12 +24,10 @@ export function MusicPicker({
   const [heard, setHeard] = useState<string | null>(null);
   const loaded = heard ?? mp3Url;
 
-  const design = getTemplateById(template.id)!.sampleData;
-  const options: Option[] = [
-    { id: undefined, title: `Загварын ая (${design.musicTitle})`, url: design.mp3Url },
-    ...musicTracks,
-    { id: NO_MUSIC, title: "Хөгжимгүй", url: "" },
-  ];
+  // Until the host picks one, the design's own track is the one ticked.
+  const designUrl = getTemplateById(template.id)!.sampleData.mp3Url;
+  const chosen = musicId ?? musicTracks.find((track) => track.url === designUrl)?.id;
+  const options = [...tracksFor(template.categoryId), { id: NO_MUSIC, title: "Хөгжимгүй", url: "" }];
 
   function listen(url: string) {
     setHeard(url);
@@ -48,10 +38,10 @@ export function MusicPicker({
     <div>
       <ul role="radiogroup" aria-label="Хөгжим" className="max-h-72 overflow-y-auto rounded-2xl border border-neutral-200">
         {options.map((option) => {
-          const selected = musicId === option.id;
+          const selected = chosen === option.id;
           const playing = audio.isPlaying && option.url !== "" && loaded === option.url;
           return (
-            <li key={option.id ?? "design"} className={`flex items-center gap-2 border-b border-neutral-100 pr-2 last:border-b-0 ${selected ? "bg-neutral-100" : ""}`}>
+            <li key={option.id} className={`flex items-center gap-2 border-b border-neutral-100 pr-2 last:border-b-0 ${selected ? "bg-neutral-100" : ""}`}>
               <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-2 text-sm">
                 <input
                   type="radio"

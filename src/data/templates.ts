@@ -30,7 +30,7 @@ export const categories: readonly EventCategory[] = [
   {
     id: "haircut",
     name: "Үсний найр",
-    description: "Даахь үргээх ёслолд зориулсан уламжлалт, өлзийтэй урилга",
+    description: "Сэвлэг үргээх ёслолд зориулсан уламжлалт, өлзийтэй урилга",
   },
 ] as const;
 
@@ -59,7 +59,7 @@ const haircutSchedule: ScheduleItem[] = [
   { time: "11:00", title: "Зочдыг угтах", description: "Цай, идээ барих" },
   {
     time: "11:30",
-    title: "Даахь үргээх ёслол",
+    title: "Сэвлэг үргээх ёслол",
     description: "Ахмад хүн хадагтай хайчаар эхлэн үргээж, ерөөл хэлнэ",
   },
   { time: "12:00", title: "Ерөөл, бэлэг өргөх", description: "Зочид үснээс нь хайчилж, ерөөл бэлгээ өргөнө" },
@@ -110,7 +110,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
       dressCode: "Цайвар, пастел өнгийн хувцаслалт",
       rsvpDeadline: "2027-06-05",
       monogram: "Н&Т",
-      ...designTrack("demo-1"),
+      ...designTrack("wedding-1"),
     },
   },
   {
@@ -151,7 +151,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
       dressCode: "Үдшийн албан ёсны хувцаслалт",
       rsvpDeadline: "2027-07-31",
       monogram: "А&Б",
-      ...designTrack("demo-2"),
+      ...designTrack("wedding-2"),
     },
   },
   {
@@ -198,7 +198,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
       dressCode: "Үндэсний хувцастай ирвэл бид баяртай байх болно",
       rsvpDeadline: "2027-08-20",
       monogram: "С&Ө",
-      ...designTrack("demo-3"),
+      ...designTrack("wedding-3"),
     },
   },
 ];
@@ -242,7 +242,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
       dressCode: "Black tie — хар, алтлаг өнгийн албан ёсны хувцаслалт",
       rsvpDeadline: "2026-12-20",
       monogram: "27",
-      ...designTrack("demo-4"),
+      ...designTrack("new-year-1"),
     },
   },
   {
@@ -286,7 +286,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
       dressCode: "Цагаан, мөнгөлөг өнгийн хувцаслалт",
       rsvpDeadline: "2026-12-18",
       monogram: "ХТ",
-      ...designTrack("demo-5"),
+      ...designTrack("new-year-2"),
     },
   },
   {
@@ -333,7 +333,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
       dressCode: "Албан ёсны хувцаслалт",
       rsvpDeadline: "2026-12-22",
       monogram: "АГ",
-      ...designTrack("demo-6"),
+      ...designTrack("new-year-3"),
     },
   },
 ];
@@ -382,7 +382,7 @@ const birthdayTemplates: TemplateOf<"birthday">[] = [
       dressCode: "Тав тухтай, цайвар өнгийн хувцас",
       rsvpDeadline: "2027-01-09",
       monogram: "1",
-      ...designTrack("demo-7"),
+      ...designTrack("birthday-1"),
     },
   },
   {
@@ -429,7 +429,7 @@ const birthdayTemplates: TemplateOf<"birthday">[] = [
       dressCode: "Неон эсвэл гялалзсан хувцаслалт",
       rsvpDeadline: "2027-01-30",
       monogram: "30",
-      ...designTrack("demo-8"),
+      ...designTrack("birthday-1"),
     },
   },
   {
@@ -476,7 +476,7 @@ const birthdayTemplates: TemplateOf<"birthday">[] = [
       dressCode: "Үндэсний хувцастай ирвэл бид баяртай байх болно",
       rsvpDeadline: "2027-03-06",
       monogram: "60",
-      ...designTrack("demo-9"),
+      ...designTrack("birthday-1"),
     },
   },
 ];
@@ -501,7 +501,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       layout: "heritage",
     },
     sampleData: {
-      eyebrow: "Даахь үргээх ёслолын урилга",
+      eyebrow: "Сэвлэг үргээх ёслолын урилга",
       childName: "Тэмүүжин",
       childAge: "3 нас",
       father: "Б.Ганзориг",
@@ -521,7 +521,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       dressCode: "Үндэсний хувцастай ирвэл бид баяртай байх болно",
       rsvpDeadline: "2027-05-15",
       monogram: "Т",
-      ...designTrack("demo-10"),
+      ...designTrack("sevleg-duu"),
     },
   },
   {
@@ -544,7 +544,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       falling: { kind: "balloons", colors: ["#F5B07A", "#9FD3C7", "#F4A3A3", "#A9C6F0"] },
     },
     sampleData: {
-      eyebrow: "Даахь үргээх ёслолын урилга",
+      eyebrow: "Сэвлэг үргээх ёслолын урилга",
       childName: "Анужин",
       childAge: "4 нас",
       father: "Т.Мөнхбат",
@@ -567,7 +567,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       dressCode: "Өнгөлөг, тав тухтай хувцас",
       rsvpDeadline: "2027-04-17",
       monogram: "А",
-      ...designTrack("demo-11"),
+      ...designTrack("sevleg-yruul"),
     },
   },
   {
@@ -589,7 +589,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       layout: "steppe",
     },
     sampleData: {
-      eyebrow: "Даахь үргээх ёслолын урилга",
+      eyebrow: "Сэвлэг үргээх ёслолын урилга",
       childName: "Билгүүн",
       childAge: "5 нас",
       father: "Э.Төмөрбаатар",
@@ -597,7 +597,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       blessing:
         "Уул шиг өндөр сэтгэлтэй\nУс шиг тунгалаг ухаантай\nТал шиг уудам цээжтэй\nТэнгэр шиг цэлмэг замтай яваарай!",
       message:
-        "Хүү Билгүүний маань таван насны даахь үргээх ёслолыг Тэрэлжийн уудам тал нутагт, сэтгэлийн дулаан дунд тэмдэглэх гэж байна. Та бүхэн гэр бүлээрээ хүрэлцэн ирнэ үү.",
+        "Хүү Билгүүний маань таван насны сэвлэг үргээх ёслолыг Тэрэлжийн уудам тал нутагт, сэтгэлийн дулаан дунд тэмдэглэх гэж байна. Та бүхэн гэр бүлээрээ хүрэлцэн ирнэ үү.",
       hosts: "Гэр бүлийнхэн",
       eventDate: "2027-06-05T11:00:00+08:00",
       venue: {
@@ -610,7 +610,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
       dressCode: "Гадаа байх тул дулаан, тав тухтай хувцаслана уу",
       rsvpDeadline: "2027-05-29",
       monogram: "Б",
-      ...designTrack("demo-12"),
+      ...designTrack("sevleg-duu"),
     },
   },
 ];

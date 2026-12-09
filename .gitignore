@@ -48,3 +48,6 @@ next-env.d.ts
 /.open-next/
 /.wrangler/
 .dev.vars*
+
+# Licensed music: kept on this machine, shipped by `npm run deploy`, never pushed
+/public/audio/
