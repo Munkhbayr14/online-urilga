@@ -136,6 +136,23 @@ export async function readPhoto(slug: string, file: string): Promise<ArrayBuffer
   return object ? object.arrayBuffer() : null;
 }
 
+/* --------------------------------- Music --------------------------------- */
+
+/**
+ * A song from the music list, stored in R2 as `audio/<file>` (the MP3s are not in
+ * the public repo). `range` passes the browser's Range header through, so only the
+ * requested bytes are read. Null when the file is missing or the range can't be met.
+ */
+export async function readAudio(file: string, range: Headers): Promise<R2ObjectBody | null> {
+  const { MEDIA } = await env();
+  try {
+    const object = await MEDIA.get(`audio/${file}`, { range });
+    return object && "body" in object ? object : null;
+  } catch {
+    return null;
+  }
+}
+
 /* --------------------------------- RSVPs --------------------------------- */
 
 /** Every answer so far, oldest first. */
