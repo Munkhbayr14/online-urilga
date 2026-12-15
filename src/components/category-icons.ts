@@ -1,4 +1,4 @@
-import { Cake, Heart, Scissors, Sparkles, type LucideIcon } from "lucide-react";
+import { Cake, Heart, House, Scissors, Sparkles, type LucideIcon } from "lucide-react";
 import type { CategoryId } from "@/types/invitation";
 
 export const categoryIcons: Record<CategoryId, LucideIcon> = {
@@ -6,4 +6,5 @@ export const categoryIcons: Record<CategoryId, LucideIcon> = {
   "new-year": Sparkles,
   birthday: Cake,
   haircut: Scissors,
+  housewarming: House,
 };

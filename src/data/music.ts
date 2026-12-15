@@ -26,6 +26,8 @@ export const musicTracks: readonly MusicTrack[] = [
   { id: "birthday-1", title: "Төрсөн өдрийн дуу", url: "/audio/Happy_Birthday-1.mp3", categoryId: "birthday" },
   { id: "sevleg-duu", title: "Сэвлэг үргээх дуу", url: "/audio/daahi_urgeeh_duu.mp3", categoryId: "haircut" },
   { id: "sevleg-yruul", title: "Сэвлэг үргээх ерөөл", url: "/audio/daahi_urgeeh_yruul.mp3", categoryId: "haircut" },
+  { id: "housewarming-1", title: "Байрны найрын ая 1", url: "/audio/bairni_nair_1.mp3", categoryId: "housewarming" },
+  { id: "housewarming-2", title: "Байрны найрын ая 2", url: "/audio/bairni_nair_2.mp3", categoryId: "housewarming" },
 ];
 
 /** Every track, the ones made for this kind of celebration first. */

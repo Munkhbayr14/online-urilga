@@ -1,8 +1,9 @@
 "use client";
 
-import { isHaircutLayout } from "@/lib/theme";
+import { isHaircutLayout, isHousewarmingLayout } from "@/lib/theme";
 import type { InvitationTemplate } from "@/types/invitation";
 import { Blessing } from "./haircut/Blessing";
+import { HousewarmingBlessing } from "./housewarming/HousewarmingBlessing";
 import { CornerFlourish, Parallax } from "./editorial";
 import { EditButton, Ornament, RevealSection } from "./primitives";
 
@@ -25,6 +26,12 @@ export function MessageSection({ template, onEdit }: { template: InvitationTempl
       {template.categoryId === "haircut" && (
         <Blessing
           layout={theme.layout && isHaircutLayout(theme.layout) ? theme.layout : "heritage"}
+          text={template.sampleData.blessing}
+        />
+      )}
+      {template.categoryId === "housewarming" && (
+        <HousewarmingBlessing
+          layout={theme.layout && isHousewarmingLayout(theme.layout) ? theme.layout : "keys"}
           text={template.sampleData.blessing}
         />
       )}

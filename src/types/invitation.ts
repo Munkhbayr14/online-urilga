@@ -9,9 +9,12 @@
 
 import type { OrnamentKey } from "@/lib/ornaments";
 
-export type CategoryId = "wedding" | "new-year" | "birthday" | "haircut";
+export type CategoryId = "wedding" | "new-year" | "birthday" | "haircut" | "housewarming";
 
 export type FontFamilyKey = "serif" | "sans" | "display";
+
+/** Extra typefaces a template can swap in for the app-wide serif/sans/display ones (see TYPEFACES in lib/theme). */
+export type TypefaceKey = "playfair" | "montserrat" | "comfortaa" | "nunito" | "lora" | "onest";
 
 /**
  * Faint pattern repeated behind the hero, envelope and cards. Weddings and the
@@ -31,7 +34,8 @@ export type NewYearLayout = "midnight" | "ticket" | "editorial";
 export type WeddingLayout = "classic" | "starlit" | "hadag";
 export type BirthdayLayout = "candle" | "neon" | "jubilee";
 export type HaircutLayout = "heritage" | "party" | "steppe";
-export type InvitationLayout = NewYearLayout | WeddingLayout | BirthdayLayout | HaircutLayout;
+export type HousewarmingLayout = "keys" | "window" | "hearth";
+export type InvitationLayout = NewYearLayout | WeddingLayout | BirthdayLayout | HaircutLayout | HousewarmingLayout;
 
 export type TemplateBadge = "Эрэлттэй" | "Шинэ" | "Уламжлалт" | "Тансаг" | "Хөгжилтэй";
 
@@ -53,6 +57,8 @@ export interface TemplateTheme {
   envelopeColor: string;
   waxSealColor: string;
   fontFamily: FontFamilyKey;
+  /** Replaces the default typeface behind `font-serif` / `font-sans` / `font-display` on this invitation. */
+  typefaces?: Partial<Record<FontFamilyKey, TypefaceKey>>;
   motif: MotifKey;
   falling?: FallingEffect;
   layout?: InvitationLayout;
@@ -127,11 +133,19 @@ export interface HaircutSampleData extends BaseSampleData {
   blessing: string;
 }
 
+export interface HousewarmingSampleData extends BaseSampleData {
+  /** The household that moved in, e.g. "Ганболдынхон". */
+  family: string;
+  /** Blessing (ерөөл) for the new home. Lines separated by "\n". */
+  blessing: string;
+}
+
 export interface SampleDataByCategory {
   wedding: WeddingSampleData;
   "new-year": NewYearSampleData;
   birthday: BirthdaySampleData;
   haircut: HaircutSampleData;
+  housewarming: HousewarmingSampleData;
 }
 
 interface TemplateBase {

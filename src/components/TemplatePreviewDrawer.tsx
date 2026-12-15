@@ -15,9 +15,9 @@ import { getCategoryById } from "@/data/templates";
 import { withAlpha } from "@/lib/color";
 import { formatPrice } from "@/lib/format";
 import { formatDotDate, getEventDateParts } from "@/lib/date";
-import { eventTitle, fontClass, motifStyle } from "@/lib/theme";
+import { eventTitle, fontClass, motifStyle, themeFontVars, TYPEFACES } from "@/lib/theme";
 import { SM_UP, useMediaQuery } from "@/hooks/useMediaQuery";
-import type { FontFamilyKey, InvitationTemplate } from "@/types/invitation";
+import type { FontFamilyKey, InvitationTemplate, TemplateTheme } from "@/types/invitation";
 import { categoryIcons } from "./category-icons";
 
 interface TemplatePreviewDrawerProps {
@@ -37,6 +37,13 @@ const FONT_LABEL: Record<FontFamilyKey, string> = {
   sans: "Санс — цэвэрхэн, орчин үеийн",
   display: "Дисплей — тод, онцгой",
 };
+
+/** "Playfair — сонгодог, тансаг" when the template brings its own typeface. */
+function fontLabel(theme: TemplateTheme) {
+  const own = theme.typefaces?.[theme.fontFamily];
+  const label = FONT_LABEL[theme.fontFamily];
+  return own ? `${TYPEFACES[own].name} — ${label.split(" — ")[1]}` : label;
+}
 
 const FEATURES = [
   "Дугтуй нээх хөдөлгөөнт эффект",
@@ -175,6 +182,7 @@ export function TemplatePreviewDrawer({
               <div
                 className="relative mt-3 overflow-hidden rounded-3xl border border-black/5 px-6 py-8 text-center"
                 style={{
+                  ...themeFontVars(theme),
                   background: `radial-gradient(70% 60% at 50% 35%, ${withAlpha(theme.accentColor, 0.2)}, transparent 70%), linear-gradient(180deg, ${theme.bgPrimary}, ${theme.bgSecondary})`,
                   color: theme.textPrimary,
                 }}
@@ -208,9 +216,9 @@ export function TemplatePreviewDrawer({
 
               {/* Typography & music */}
               <section className="mt-7 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-neutral-50 p-4">
+                <div className="rounded-2xl bg-neutral-50 p-4" style={themeFontVars(theme)}>
                   <p className={`${fontClass[theme.fontFamily]} text-3xl leading-none`}>Аа Өө</p>
-                  <p className="mt-2 text-xs text-neutral-500">{FONT_LABEL[theme.fontFamily]}</p>
+                  <p className="mt-2 text-xs text-neutral-500">{fontLabel(theme)}</p>
                 </div>
                 <div className="rounded-2xl bg-neutral-50 p-4">
                   <Music className="size-7 text-neutral-700" aria-hidden />

@@ -2,8 +2,9 @@
 
 import { motion } from "framer-motion";
 import type { InvitationLayout, ScheduleItem } from "@/types/invitation";
-import { isBirthdayLayout, isHaircutLayout, isWeddingLayout } from "@/lib/theme";
+import { isBirthdayLayout, isHaircutLayout, isHousewarmingLayout, isWeddingLayout } from "@/lib/theme";
 import { HaircutSchedule } from "./haircut/HaircutSchedule";
+import { HousewarmingSchedule } from "./housewarming/HousewarmingSchedule";
 import { BirthdaySchedule } from "./birthday/BirthdaySchedule";
 import { NewYearSchedule } from "./new-year/NewYearSchedule";
 import { RevealSection, SectionHeading } from "./primitives";
@@ -44,6 +45,8 @@ export function ScheduleSection({
         <BirthdaySchedule layout={layout} items={items} />
       ) : layout && isHaircutLayout(layout) ? (
         <HaircutSchedule layout={layout} items={items} />
+      ) : layout && isHousewarmingLayout(layout) ? (
+        <HousewarmingSchedule layout={layout} items={items} />
       ) : layout ? (
         <NewYearSchedule layout={layout} items={items} />
       ) : (

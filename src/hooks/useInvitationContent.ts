@@ -3,13 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { applyDraft, isRecord, startingDraft, type Draft } from "@/lib/content";
 import { CONTENT_KEY } from "@/lib/storage";
-import type {
-  BirthdaySampleData,
-  HaircutSampleData,
-  InvitationTemplate,
-  NewYearSampleData,
-  WeddingSampleData,
-} from "@/types/invitation";
+import type { BirthdaySampleData, HaircutSampleData, HousewarmingSampleData, InvitationTemplate, NewYearSampleData, WeddingSampleData } from "@/types/invitation";
 
 /**
  * The host's own invitation text (names, date, venue, schedule…), one set per
@@ -25,7 +19,7 @@ type MusicKey = "mp3Url" | "musicTitle";
 
 /** Any editable field of any category. */
 export type ContentPatch = Partial<
-  Omit<WeddingSampleData & NewYearSampleData & BirthdaySampleData & HaircutSampleData, MusicKey>
+  Omit<WeddingSampleData & NewYearSampleData & BirthdaySampleData & HaircutSampleData & HousewarmingSampleData, MusicKey>
 >;
 
 type Drafts = Partial<Record<string, Draft>>;

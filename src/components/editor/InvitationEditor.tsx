@@ -306,7 +306,7 @@ function EditorPanel({
               maxLength={800}
               onChange={(message) => onChange({ message })}
             />
-            {template.categoryId === "haircut" && (
+            {(template.categoryId === "haircut" || template.categoryId === "housewarming") && (
               <TextField
                 label="Ерөөл"
                 multiline
@@ -462,6 +462,19 @@ function MainFields({ template, onChange }: { template: InvitationTemplate; onCh
             <TextField label="Ээж" value={d.mother} maxLength={30} onChange={(mother) => onChange({ mother })} />
           </div>
         </>
+      );
+    }
+    case "housewarming": {
+      const d = template.sampleData;
+      return (
+        <TextField
+          label="Гэр бүл"
+          value={d.family}
+          maxLength={40}
+          placeholder="Жишээ нь: Ганболдынхон"
+          hint="Урилгын нүүрэнд том үсгээр гарна."
+          onChange={(family) => onChange({ family })}
+        />
       );
     }
   }

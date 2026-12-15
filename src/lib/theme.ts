@@ -2,12 +2,14 @@ import type { CSSProperties } from "react";
 import type {
   BirthdayLayout,
   HaircutLayout,
+  HousewarmingLayout,
   FontFamilyKey,
   InvitationLayout,
   InvitationTemplate,
   MotifKey,
   NewYearLayout,
   TemplateTheme,
+  TypefaceKey,
   WeddingLayout,
 } from "@/types/invitation";
 import { darken, isDark, lighten, mix, readableOn } from "./color";
@@ -20,6 +22,25 @@ export const fontClass: Record<FontFamilyKey, string> = {
   display: "font-display",
 };
 
+/** Typefaces loaded in app/layout.tsx (CSS variable + name for the preview drawer). */
+export const TYPEFACES: Record<TypefaceKey, { cssVar: string; name: string }> = {
+  playfair: { cssVar: "var(--font-playfair)", name: "Playfair" },
+  montserrat: { cssVar: "var(--font-montserrat)", name: "Montserrat" },
+  comfortaa: { cssVar: "var(--font-comfortaa)", name: "Comfortaa" },
+  nunito: { cssVar: "var(--font-nunito)", name: "Nunito" },
+  lora: { cssVar: "var(--font-lora)", name: "Lora" },
+  onest: { cssVar: "var(--font-onest)", name: "Onest" },
+};
+
+/** CSS variables that point `font-serif` / `font-sans` / `font-display` at the template's own typefaces. */
+export function themeFontVars(theme: TemplateTheme): CSSProperties {
+  const vars: Record<string, string> = {};
+  for (const [family, key] of Object.entries(theme.typefaces ?? {})) {
+    if (key) vars[`--inv-font-${family}`] = TYPEFACES[key].cssVar;
+  }
+  return vars as CSSProperties;
+}
+
 export const isWeddingLayout = (layout: InvitationLayout): layout is WeddingLayout =>
   layout === "classic" || layout === "starlit" || layout === "hadag";
 
@@ -28,6 +49,9 @@ export const isBirthdayLayout = (layout: InvitationLayout): layout is BirthdayLa
 
 export const isHaircutLayout = (layout: InvitationLayout): layout is HaircutLayout =>
   layout === "heritage" || layout === "party" || layout === "steppe";
+
+export const isHousewarmingLayout = (layout: InvitationLayout): layout is HousewarmingLayout =>
+  layout === "keys" || layout === "window" || layout === "hearth";
 
 export const isNewYearLayout = (layout: InvitationLayout): layout is NewYearLayout =>
   layout === "midnight" || layout === "ticket" || layout === "editorial";
@@ -50,6 +74,7 @@ export function themeToCssVars(theme: TemplateTheme): CSSProperties {
     "--inv-envelope": theme.envelopeColor,
     "--inv-seal": theme.waxSealColor,
     colorScheme: dark ? "dark" : "light",
+    ...themeFontVars(theme),
   } as CSSProperties;
 }
 
@@ -126,5 +151,7 @@ export function eventTitle(template: InvitationTemplate): string {
       return `${template.sampleData.celebrant} — ${template.sampleData.celebrationTitle}`;
     case "haircut":
       return `${template.sampleData.childName} — Үсний найр`;
+    case "housewarming":
+      return `${template.sampleData.family} — Байрны найр`;
   }
 }

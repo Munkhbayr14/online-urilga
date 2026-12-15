@@ -116,6 +116,8 @@ export function TemplateSwitcher({
   }, [manual, autoCompact]);
   const compact = manual === "collapsed" || (manual !== "expanded" && (autoCompact || isShortScreen));
   const { ref: pillsRef, maskImage: pillsMask } = useScrollEdges<HTMLDivElement>(`${activeCategoryId}:${compact}`);
+  // Categories scroll sideways once there are more than fit (phones, and as more event types are added).
+  const { ref: tabsRef, maskImage: tabsMask } = useScrollEdges<HTMLDivElement>(`tabs:${compact}`);
 
   // Publish the dock height. --dock-h-full only follows the expanded dock.
   const compactRef = useRef(compact);
@@ -139,6 +141,12 @@ export function TemplateSwitcher({
       root.style.removeProperty("--dock-h-full");
     };
   }, []);
+
+  // Keep the selected category in view.
+  useEffect(() => {
+    if (compact) return;
+    tabRefs.current[activeCategoryId]?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [activeCategoryId, compact]);
 
   // Keep the selected template pill in view (it can be off-screen on phones).
   useEffect(() => {
@@ -219,10 +227,12 @@ export function TemplateSwitcher({
                 {/* Row 1 – categories */}
                 <div className="flex items-center gap-1">
                   <div
+                    ref={tabsRef}
                     role="tablist"
                     aria-label="Арга хэмжээний төрөл"
                     onKeyDown={handleTabKeyDown}
-                    className="grid min-w-0 flex-1 grid-cols-4 gap-0.5 rounded-[20px] bg-white/[0.06] p-1 sm:gap-1"
+                    className="scrollbar-none flex min-w-0 flex-1 gap-0.5 overflow-x-auto overscroll-x-contain rounded-[20px] bg-white/[0.06] p-1 sm:gap-1"
+                    style={{ maskImage: tabsMask, WebkitMaskImage: tabsMask }}
                   >
                     {categories.map((item) => {
                       const Icon = categoryIcons[item.id];
@@ -238,7 +248,7 @@ export function TemplateSwitcher({
                           aria-selected={active}
                           tabIndex={active ? 0 : -1}
                           onClick={() => onCategoryChange(item.id)}
-                          className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[clamp(10px,2.75vw,12px)] font-semibold tracking-tight transition-colors sm:tracking-normal sm:flex-row sm:gap-2 sm:px-1 sm:py-2.5 sm:text-sm ${FOCUS_RING} ${
+                          className={`relative flex min-h-11 min-w-max flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 text-[clamp(10px,2.75vw,12px)] font-semibold tracking-tight transition-colors sm:tracking-normal sm:flex-row sm:gap-2 sm:px-1 sm:py-2.5 sm:text-sm ${FOCUS_RING} ${
                             active ? "text-neutral-950" : "text-white/70 hover:text-white"
                           }`}
                         >
@@ -246,7 +256,7 @@ export function TemplateSwitcher({
                             <motion.span layoutId="category-pill" transition={SPRING} className="absolute inset-0 rounded-2xl bg-white shadow-sm" />
                           )}
                           <Icon className="relative size-4 shrink-0" aria-hidden />
-                          <span className="relative max-w-full truncate">{item.name}</span>
+                          <span className="relative whitespace-nowrap">{item.name}</span>
                         </button>
                       );
                     })}

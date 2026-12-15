@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { startTransition, useEffect, useState } from "react";
 import type { CategoryId, InvitationLayout } from "@/types/invitation";
-import { isBirthdayLayout, isHaircutLayout, isWeddingLayout } from "@/lib/theme";
+import { isBirthdayLayout, isHaircutLayout, isHousewarmingLayout, isWeddingLayout } from "@/lib/theme";
 import { HaircutCountdown } from "./haircut/HaircutCountdown";
+import { HousewarmingCountdown } from "./housewarming/HousewarmingCountdown";
 import { BirthdayCountdown } from "./birthday/BirthdayCountdown";
 import { NewYearCountdown } from "./new-year/NewYearCountdown";
 import { RevealSection, SectionHeading } from "./primitives";
@@ -15,6 +16,7 @@ const COUNTDOWN_TITLE: Record<CategoryId, string> = {
   "new-year": "Үдэшлэг эхлэхэд",
   birthday: "Баярт өдөр хүртэл",
   haircut: "Үсний найр хүртэл",
+  housewarming: "Байрны найр хүртэл",
 };
 
 /**
@@ -95,6 +97,8 @@ export function Countdown({
         <BirthdayCountdown layout={layout} parts={parts} />
       ) : layout && isHaircutLayout(layout) ? (
         <HaircutCountdown layout={layout} parts={parts} />
+      ) : layout && isHousewarmingLayout(layout) ? (
+        <HousewarmingCountdown layout={layout} parts={parts} />
       ) : layout ? (
         <NewYearCountdown layout={layout} parts={parts} />
       ) : (

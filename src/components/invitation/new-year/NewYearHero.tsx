@@ -103,14 +103,14 @@ function Ticket({ template }: { template: Template }) {
   );
 }
 
-/** Magazine cover: left aligned, the year stacked huge, hairline rules. */
+/** Magazine cover, centred: the year huge (stacked on phones), hairline-thin details. */
 function Editorial({ template }: { template: Template }) {
   const { eyebrow, organization, galaTitle, year, eventDate } = template.sampleData;
   const date = getEventDateParts(eventDate);
   const digits = String(year);
 
   return (
-    <div className="mx-auto w-full max-w-xl text-left">
+    <div className="mx-auto w-full max-w-xl text-center">
       <motion.div variants={heroItem}>
         <p className="text-sm font-semibold break-words">{organization}</p>
         <p className="mt-0.5 text-xs text-(--inv-fg-2)">{eyebrow}</p>
@@ -118,10 +118,10 @@ function Editorial({ template }: { template: Template }) {
       <motion.p
         variants={heroItem}
         aria-label={`${year} он`}
-        className="mt-5 text-[clamp(5rem,min(40vw,21dvh),14rem)] leading-[0.82] font-extrabold tracking-[-0.06em] text-(--inv-accent) tabular-nums short:mt-2"
+        className="mt-5 text-[clamp(5rem,min(40vw,21dvh),14rem)] leading-[0.82] font-extrabold tracking-[-0.06em] text-(--inv-accent) tabular-nums pr-[0.06em] sm:text-[min(16rem,38vw,26dvh)] short:mt-2"
       >
-        <span aria-hidden className="block short:inline">{digits.slice(0, 2)}</span>
-        <span aria-hidden className="block short:inline">{digits.slice(2)}</span>
+        <span aria-hidden className="block sm:inline short:inline">{digits.slice(0, 2)}</span>
+        <span aria-hidden className="block sm:inline short:inline">{digits.slice(2)}</span>
       </motion.p>
       <motion.h1
         variants={heroItem}
@@ -131,10 +131,12 @@ function Editorial({ template }: { template: Template }) {
       </motion.h1>
       <motion.p
         variants={heroItem}
-        className="mt-6 flex flex-wrap justify-between gap-x-4 gap-y-1 rounded-full bg-(--inv-accent)/10 px-5 py-3 text-sm font-semibold tabular-nums short:mt-3"
+        className="mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full bg-(--inv-accent)/10 px-6 py-3 text-sm font-semibold tabular-nums short:mt-3"
       >
         <span>{formatDotDate(date)}</span>
+        <span aria-hidden className="size-1 rounded-full bg-(--inv-accent)" />
         <span>{date.weekday}</span>
+        <span aria-hidden className="size-1 rounded-full bg-(--inv-accent)" />
         <span>{date.time}</span>
       </motion.p>
     </div>

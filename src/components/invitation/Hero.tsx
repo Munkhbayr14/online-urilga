@@ -4,13 +4,14 @@ import { motion, type Variants } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { withAlpha } from "@/lib/color";
 import { formatDotDate, getEventDateParts } from "@/lib/date";
-import { fontClass, isBirthdayLayout, isHaircutLayout, isNewYearLayout, isWeddingLayout, motifStyle } from "@/lib/theme";
+import { fontClass, isBirthdayLayout, isHaircutLayout, isHousewarmingLayout, isNewYearLayout, isWeddingLayout, motifStyle } from "@/lib/theme";
 import type { InvitationPhoto, InvitationTemplate } from "@/types/invitation";
 import { BirthdayHero } from "./birthday/BirthdayHero";
 import { CoverPlaceholder } from "./CoverControls";
 import { CoverPhoto } from "./CoverPhoto";
 import { NewYearHero } from "./new-year/NewYearHero";
 import { HaircutHero } from "./haircut/HaircutHero";
+import { HousewarmingHero } from "./housewarming/HousewarmingHero";
 import { EditButton, heroItem as item } from "./primitives";
 import { WeddingHero } from "./wedding/WeddingHero";
 
@@ -132,6 +133,20 @@ function HeroHeadline({
         </>
       );
     }
+    case "housewarming": {
+      const { family } = template.sampleData;
+      return (
+        <>
+          {cover ? <CoverPhoto photo={cover} alt={`${family}, шинэ гэрийн зураг`} shape="arch" /> : <CoverPlaceholder />}
+          <motion.h1 variants={item} className={`${headingFont} text-[clamp(2.5rem,min(12vw,12dvh),6.5rem)] leading-[1] text-balance`}>
+            {family}
+          </motion.h1>
+          <motion.p variants={item} className="mt-3 text-lg text-(--inv-fg-2) sm:text-xl">
+            Байрны найр
+          </motion.p>
+        </>
+      );
+    }
   }
 }
 
@@ -184,6 +199,8 @@ export function Hero({
           <BirthdayHero template={template} layout={layout} cover={cover} />
         ) : layout && template.categoryId === "haircut" && isHaircutLayout(layout) ? (
           <HaircutHero template={template} layout={layout} cover={cover} />
+        ) : layout && template.categoryId === "housewarming" && isHousewarmingLayout(layout) ? (
+          <HousewarmingHero template={template} layout={layout} cover={cover} />
         ) : (
           <>
             <motion.p variants={item} className="mb-6 text-[11px] font-semibold tracking-[0.32em] text-(--inv-accent) uppercase sm:text-xs">

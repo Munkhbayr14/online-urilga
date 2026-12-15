@@ -4,9 +4,10 @@
 @custom-variant short (@media (max-height: 540px));
 
 @theme inline {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-display: var(--font-unbounded), var(--font-manrope), ui-sans-serif, sans-serif;
+  /* --inv-font-* are set per template by themeToCssVars (TemplateTheme.typefaces). */
+  --font-sans: var(--inv-font-sans, var(--font-manrope)), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--inv-font-serif, var(--font-cormorant)), ui-serif, Georgia, serif;
+  --font-display: var(--inv-font-display, var(--font-unbounded)), var(--font-manrope), ui-sans-serif, sans-serif;
 }
 
 :root {

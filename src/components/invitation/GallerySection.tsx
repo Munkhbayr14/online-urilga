@@ -31,6 +31,11 @@ const COPY: Record<CategoryId, { eyebrow: string; title: string; empty: string }
     title: "Бидний бяцхан үр",
     empty: "Бяцхан үрийнхээ хөөрхөн зургуудыг нэмээрэй.",
   },
+  housewarming: {
+    eyebrow: "Дурсамж",
+    title: "Шинэ гэрийн агшнууд",
+    empty: "Шинэ гэр, гэр бүлийнхээ зургуудыг нэмээрэй.",
+  },
 };
 
 const iconButton =

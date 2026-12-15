@@ -41,6 +41,8 @@ function cardHeadline(template: InvitationTemplate): string {
       return template.sampleData.celebrant;
     case "haircut":
       return template.sampleData.childName;
+    case "housewarming":
+      return template.sampleData.family;
   }
 }
 

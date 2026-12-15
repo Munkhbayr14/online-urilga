@@ -32,6 +32,11 @@ export const categories: readonly EventCategory[] = [
     name: "Үсний найр",
     description: "Сэвлэг үргээх ёслолд зориулсан уламжлалт, өлзийтэй урилга",
   },
+  {
+    id: "housewarming",
+    name: "Байрны найр",
+    description: "Шинэ байр, шинэ гэртээ ойр дотныхноо урих дулаахан найрын урилга",
+  },
 ] as const;
 
 /* -------------------------------------------------------------------------- */
@@ -65,6 +70,14 @@ const haircutSchedule: ScheduleItem[] = [
   { time: "12:00", title: "Ерөөл, бэлэг өргөх", description: "Зочид үснээс нь хайчилж, ерөөл бэлгээ өргөнө" },
   { time: "12:30", title: "Хүндэтгэлийн зоог", description: "Ууц, бууз, уламжлалт идээ" },
   { time: "14:00", title: "Хүүхдийн тоглоом", description: "Шагай наадам, хөгжилтэй уралдаан" },
+];
+
+const housewarmingSchedule: ScheduleItem[] = [
+  { time: "18:00", title: "Зочдыг угтах", description: "Шинэ гэрээ үзүүлж, угтах ундаагаар дайлна" },
+  { time: "18:30", title: "Ерөөл, бэлэг өргөх", description: "Зочид шинэ гэрт ерөөл бэлгээ өргөнө" },
+  { time: "19:00", title: "Найрын зоог", description: "Гэрийн хоол, амттан" },
+  { time: "20:00", title: "Дуу хуур, тоглоом", description: "Дулаан яриа, хөгжилтэй тоглоом" },
+  { time: "21:30", title: "Дурсамжийн зураг", description: "Шинэ гэртээ анхны гэр бүлийн зургаа авах" },
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -615,11 +628,142 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
   },
 ];
 
+const housewarmingTemplates: TemplateOf<"housewarming">[] = [
+  {
+    id: "housewarming-keys",
+    categoryId: "housewarming",
+    name: "Алтан түлхүүр",
+    badge: "Тансаг",
+    price: 49000,
+    theme: {
+      bgPrimary: "#10302A",
+      bgSecondary: "#0A211C",
+      textPrimary: "#F6EEDD",
+      textSecondary: "#CBBF9F",
+      accentColor: "#D8B46A",
+      envelopeColor: "#17423A",
+      waxSealColor: "#C9A24E",
+      fontFamily: "serif",
+      typefaces: { serif: "playfair", sans: "montserrat" },
+      motif: "dots",
+      layout: "keys",
+    },
+    sampleData: {
+      eyebrow: "Шинэ байрны найрын урилга",
+      family: "Ганболдынхон",
+      blessing:
+        "Шинэ гэр тань дулаан, гэрэлтэй\nГэр бүл тань эрүүл энх, эв найртай\nХаалга тань зочдод үргэлж нээлттэй\nӨлзий хутаг тань нэмэгдэж байх болтугай!",
+      message:
+        "Олон жил мөрөөдсөн шинэ гэртээ бид орлоо. Энэ баяр баясгаланг хамгийн ойр дотны хүмүүс болох та бүхэнтэйгээ хуваалцаж, шинэ гэрийнхээ анхны найрыг хамтдаа тэмдэглэхийг хүсэж байна.",
+      hosts: "Ганболд, Номин нар",
+      eventDate: "2027-03-13T18:00:00+08:00",
+      venue: {
+        name: "Манай шинэ гэр",
+        hall: "12 давхар, 48 тоот",
+        address: "Хан-Уул дүүрэг, 15-р хороо, 304-р байр",
+        mapsQuery: "Хан-Уул дүүрэг, Улаанбаатар",
+      },
+      schedule: housewarmingSchedule,
+      dressCode: "Тав тухтай, гэрийн дулаан хувцас",
+      rsvpDeadline: "2027-03-06",
+      monogram: "Г",
+      ...designTrack("housewarming-1"),
+    },
+  },
+  {
+    id: "housewarming-window",
+    categoryId: "housewarming",
+    name: "Гэрэлт цонх",
+    badge: "Шинэ",
+    price: 39000,
+    theme: {
+      bgPrimary: "#FBF4EA",
+      bgSecondary: "#F3E4D2",
+      textPrimary: "#3A2C27",
+      textSecondary: "#7C6A5F",
+      accentColor: "#D4683F",
+      envelopeColor: "#EBCFB4",
+      waxSealColor: "#D4683F",
+      fontFamily: "display",
+      typefaces: { display: "comfortaa", sans: "nunito", serif: "nunito" },
+      motif: "dots",
+      layout: "window",
+      falling: { kind: "confetti", colors: ["#D4683F", "#F2B35C", "#8FB8A0", "#E89A9A"] },
+    },
+    sampleData: {
+      eyebrow: "Шинэ байрны найр",
+      family: "Тэмүүлэн & Сарнай",
+      blessing:
+        "Цонх бүрээс тань нар тусаж\nЦай тань үргэлж халуун байж\nИнээд хөөр гэрээр тань дүүрч\nАз жаргал тань өдөр бүр нэмэгдээсэй!",
+      message:
+        "Бид шинэ байртай боллоо! Шинэ гэрийнхээ гэрлийг анх удаа хамтдаа асааж, дулаан яриа, амттай зоогоор нэгэн үдшийг өнгөрөөцгөөе. Та бүхнийг хүрэлцэн ирэхийг урьж байна.",
+      hosts: "Тэмүүлэн, Сарнай",
+      eventDate: "2027-04-10T18:00:00+08:00",
+      venue: {
+        name: "Манай шинэ гэр",
+        hall: "7 давхар, 42 тоот",
+        address: "Баянзүрх дүүрэг, 26-р хороо, 105-р байр",
+        mapsQuery: "Баянзүрх дүүрэг, Улаанбаатар",
+      },
+      schedule: housewarmingSchedule,
+      dressCode: "Чөлөөт, тав тухтай хувцас",
+      rsvpDeadline: "2027-04-03",
+      monogram: "Т&С",
+      ...designTrack("housewarming-2"),
+    },
+  },
+  {
+    id: "housewarming-hearth",
+    categoryId: "housewarming",
+    name: "Гал голомт",
+    badge: "Уламжлалт",
+    price: 39000,
+    theme: {
+      bgPrimary: "#3A1611",
+      bgSecondary: "#280E0A",
+      textPrimary: "#FCEBD5",
+      textSecondary: "#E0B88E",
+      accentColor: "#F0A23B",
+      envelopeColor: "#7A2A1C",
+      waxSealColor: "#E39A33",
+      fontFamily: "serif",
+      typefaces: { serif: "lora", sans: "onest" },
+      motif: "ulzii",
+      layout: "hearth",
+    },
+    sampleData: {
+      eyebrow: "Шинэ гэрийн найрын урилга",
+      family: "Батбаярынхан",
+      blessing:
+        "Гал голомт тань бадран дүрэлзэж\nГэр орон тань буян хишгээр дүүрч\nҮр хүүхэд тань өнөр өтгөн байж\nӨлзий хутаг тань өдрөөс өдөрт нэмэгдэх болтугай!",
+      message:
+        "Шинэ гэрийнхээ гал голомтыг анх асааж буй өлзийтэй сайхан өдөр хүндэт зочин та бүхнийг урьж байна. Хүрэлцэн ирж, ерөөл бэлгийн дээжээ өргөн, бидний баярыг хуваалцана уу.",
+      hosts: "Батбаяр, Оюунчимэг нар",
+      eventDate: "2027-05-08T17:00:00+08:00",
+      venue: {
+        name: "Манай шинэ гэр",
+        hall: "9 давхар, 36 тоот",
+        address: "Сүхбаатар дүүрэг, 8-р хороо, 21-р байр",
+        mapsQuery: "Сүхбаатар дүүрэг, Улаанбаатар",
+      },
+      schedule: housewarmingSchedule.map((item, i) => ({
+        ...item,
+        time: ["17:00", "17:30", "18:00", "19:00", "20:30"][i] ?? item.time,
+      })),
+      dressCode: "Үндэсний хувцастай ирвэл бид баяртай байх болно",
+      rsvpDeadline: "2027-05-01",
+      monogram: "Б",
+      ...designTrack("housewarming-1"),
+    },
+  },
+];
+
 export const templates: readonly InvitationTemplate[] = [
   ...weddingTemplates,
   ...newYearTemplates,
   ...birthdayTemplates,
   ...haircutTemplates,
+  ...housewarmingTemplates,
 ];
 
 /* -------------------------------------------------------------------------- */
