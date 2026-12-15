@@ -34,14 +34,17 @@ export async function GET(request: Request, ctx: RouteContext<"/api/audio/[file]
     return new Response(object.body, { headers });
   }
 
+  // Deployed R2 fills every key of the range, the unused ones with undefined
+  // (`{ offset, length, suffix: undefined }`), so test the values, not the keys.
+  const { offset, length: count, suffix } = range as { offset?: number; length?: number; suffix?: number };
   let start: number;
   let length: number;
-  if ("suffix" in range) {
-    length = Math.min(range.suffix, size);
+  if (typeof suffix === "number") {
+    length = Math.min(suffix, size);
     start = size - length;
   } else {
-    start = range.offset ?? 0;
-    length = range.length ?? size - start;
+    start = typeof offset === "number" ? offset : 0;
+    length = Math.min(typeof count === "number" ? count : size - start, size - start);
   }
   headers.set("Content-Range", `bytes ${start}-${start + length - 1}/${size}`);
   headers.set("Content-Length", String(length));
