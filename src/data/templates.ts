@@ -90,7 +90,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
     categoryId: "wedding",
     name: "Цагаан сарнай",
     badge: "Эрэлттэй",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#FBF7F0",
       bgSecondary: "#F3EADB",
@@ -131,7 +131,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
     categoryId: "wedding",
     name: "Шөнийн од",
     badge: "Шинэ",
-    price: 59000,
+    price: 39000,
     theme: {
       bgPrimary: "#0F1B2D",
       bgSecondary: "#16263F",
@@ -172,7 +172,7 @@ const weddingTemplates: TemplateOf<"wedding">[] = [
     categoryId: "wedding",
     name: "Хадаг цэнхэр",
     badge: "Уламжлалт",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#F4F8FC",
       bgSecondary: "#E2ECF7",
@@ -222,7 +222,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
     categoryId: "new-year",
     name: "Алтан гала",
     badge: "Эрэлттэй",
-    price: 59000,
+    price: 39000,
     theme: {
       bgPrimary: "#0B0B0F",
       bgSecondary: "#17161D",
@@ -263,7 +263,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
     categoryId: "new-year",
     name: "Цасан ширхэг",
     badge: "Шинэ",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#EEF4FB",
       bgSecondary: "#DCE7F5",
@@ -307,7 +307,7 @@ const newYearTemplates: TemplateOf<"new-year">[] = [
     categoryId: "new-year",
     name: "Маргад үдэш",
     badge: "Тансаг",
-    price: 59000,
+    price: 39000,
     theme: {
       bgPrimary: "#0E2A22",
       bgSecondary: "#143A2F",
@@ -450,7 +450,7 @@ const birthdayTemplates: TemplateOf<"birthday">[] = [
     categoryId: "birthday",
     name: "Алтан ой",
     badge: "Тансаг",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#FBF5EC",
       bgSecondary: "#F2E3CD",
@@ -588,7 +588,7 @@ const haircutTemplates: TemplateOf<"haircut">[] = [
     categoryId: "haircut",
     name: "Тал нутгийн тэнгэр",
     badge: "Шинэ",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#EAF3FA",
       bgSecondary: "#FBF8F1",
@@ -634,7 +634,7 @@ const housewarmingTemplates: TemplateOf<"housewarming">[] = [
     categoryId: "housewarming",
     name: "Алтан түлхүүр",
     badge: "Тансаг",
-    price: 49000,
+    price: 39000,
     theme: {
       bgPrimary: "#10302A",
       bgSecondary: "#0A211C",
